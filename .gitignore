@@ -1,0 +1,20 @@
+.DS_Store
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+__pycache__/
+*.pyc
+
+# User-imported protocol files and temporary design references
+ImportedProtocols/
+ReferenceUX/*.png
+ReferenceUX/*.jpg
+ReferenceUX/*.mov
+
+# Private planning and documentation files
+/AGENTS.md
+/README.md
+/docs/
+

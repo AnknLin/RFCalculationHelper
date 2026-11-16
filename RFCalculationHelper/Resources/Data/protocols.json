@@ -1,0 +1,74 @@
+[
+  {
+    "id": "3gpp.ts38.101-1",
+    "specification": "3GPP TS 38.101-1",
+    "title": "NR 用户设备无线发射与接收（FR1）",
+    "version": "20.1.0",
+    "release": "20",
+    "publishedAt": "2026-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-1/38101-1-k10.zip",
+    "fileNameHint": "38101-1-k10",
+    "generations": ["NR"],
+    "scope": "FR1 频段、NR-ARFCN、信道带宽、发射机与接收机最低要求"
+  },
+  {
+    "id": "3gpp.ts38.101-2",
+    "specification": "3GPP TS 38.101-2",
+    "title": "NR 用户设备无线发射与接收（FR2）",
+    "version": "20.1.0",
+    "release": "20",
+    "publishedAt": "2026-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-2/38101-2-k10.zip",
+    "fileNameHint": "38101-2-k10",
+    "generations": ["NR"],
+    "scope": "FR2 毫米波频段、NR-ARFCN、带宽与射频最低要求"
+  },
+  {
+    "id": "3gpp.ts36.101",
+    "specification": "3GPP TS 36.101",
+    "title": "E-UTRA 用户设备无线发射与接收",
+    "version": "20.1.0",
+    "release": "20",
+    "publishedAt": "2026-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.101/36101-k10.zip",
+    "fileNameHint": "36101-k10",
+    "generations": ["LTE"],
+    "scope": "E-UTRA 频段、EARFCN、信道带宽、发射机与接收机最低要求"
+  },
+  {
+    "id": "3gpp.ts25.101",
+    "specification": "3GPP TS 25.101",
+    "title": "UTRA 用户设备无线发射与接收（FDD）",
+    "version": "19.0.0",
+    "release": "19",
+    "publishedAt": "2025-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/25_series/25.101/25101-j00.zip",
+    "fileNameHint": "25101-j00",
+    "generations": ["UTRA"],
+    "scope": "UTRA FDD 频段、UARFCN、发射机与接收机最低要求"
+  },
+  {
+    "id": "3gpp.ts25.102",
+    "specification": "3GPP TS 25.102",
+    "title": "UTRA 用户设备无线发射与接收（TDD）",
+    "version": "19.0.0",
+    "release": "19",
+    "publishedAt": "2025-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/25_series/25.102/25102-j00.zip",
+    "fileNameHint": "25102-j00",
+    "generations": ["UTRA"],
+    "scope": "UTRA TDD、3.84 Mcps、1.28 Mcps 与 7.68 Mcps 频段和要求"
+  },
+  {
+    "id": "3gpp.ts45.005",
+    "specification": "3GPP TS 45.005",
+    "title": "GSM/EDGE 无线发射与接收",
+    "version": "19.0.0",
+    "release": "19",
+    "publishedAt": "2025-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/45_series/45.005/45005-j00.zip",
+    "fileNameHint": "45005-j00",
+    "generations": ["GERAN"],
+    "scope": "GERAN 频段、ARFCN、基站与移动台射频要求"
+  }
+]

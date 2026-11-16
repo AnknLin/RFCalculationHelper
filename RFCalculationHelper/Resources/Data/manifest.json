@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "dataRelease": "R20.1/R19-2026.11.15",
+  "releasedAt": "2026-11-15",
+  "reviewStatus": "reviewed",
+  "disclaimer": "频段、信道和带宽已对照 3GPP Release 20.1 / Release 19 公开规范整理；测试门限仍须结合目标产品功率等级、带宽、网络信令和区域例外复核。"
+}
