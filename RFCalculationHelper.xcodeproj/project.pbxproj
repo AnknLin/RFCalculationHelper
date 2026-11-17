@@ -32,6 +32,8 @@
 		A30000000000000000000017 /* ChannelEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* ChannelEngineTests.swift */; };
 		A30000000000000000000018 /* CatalogValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* CatalogValidationTests.swift */; };
 		B30000000000000000000019 /* protocols.json in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000019 /* protocols.json */; };
+		C30000000000000000000020 /* ProtocolLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000020 /* ProtocolLocator.swift */; };
+		C30000000000000000000021 /* ProtocolLocatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000021 /* ProtocolLocatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +74,8 @@
 		A20000000000000000000017 /* ChannelEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelEngineTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000018 /* CatalogValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogValidationTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000019 /* protocols.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = protocols.json; sourceTree = "<group>"; };
+		C20000000000000000000020 /* ProtocolLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolLocator.swift; sourceTree = "<group>"; };
+		C20000000000000000000021 /* ProtocolLocatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolLocatorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -128,6 +132,7 @@
 			children = (
 				A20000000000000000000017 /* ChannelEngineTests.swift */,
 				A20000000000000000000018 /* CatalogValidationTests.swift */,
+				C20000000000000000000021 /* ProtocolLocatorTests.swift */,
 			);
 			path = RFCalculationHelperTests;
 			sourceTree = "<group>";
@@ -155,6 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000006 /* CatalogRepository.swift */,
+				C20000000000000000000020 /* ProtocolLocator.swift */,
 				A20000000000000000000007 /* ProtocolLibraryStore.swift */,
 				A20000000000000000000008 /* UserPreferences.swift */,
 			);
@@ -366,6 +372,7 @@
 				A30000000000000000000004 /* Models.swift in Sources */,
 				A30000000000000000000005 /* ChannelEngine.swift in Sources */,
 				A30000000000000000000006 /* CatalogRepository.swift in Sources */,
+				C30000000000000000000020 /* ProtocolLocator.swift in Sources */,
 				A30000000000000000000007 /* ProtocolLibraryStore.swift in Sources */,
 				A30000000000000000000008 /* UserPreferences.swift in Sources */,
 				A30000000000000000000009 /* AppTheme.swift in Sources */,
@@ -386,6 +393,7 @@
 			files = (
 				A30000000000000000000017 /* ChannelEngineTests.swift in Sources */,
 				A30000000000000000000018 /* CatalogValidationTests.swift in Sources */,
+				C30000000000000000000021 /* ProtocolLocatorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

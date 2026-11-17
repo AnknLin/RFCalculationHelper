@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct ProtocolLibraryView: View {
     @Bindable var model: AppModel
     @State private var showingImporter = false
+    @State private var isImporting = false
     @State private var editingDocument: ProtocolDocument?
     @State private var documentToDelete: ProtocolDocument?
 
@@ -107,13 +108,24 @@ struct ProtocolLibraryView: View {
             Button {
                 showingImporter = true
             } label: {
-                Label("导入我已获取的 PDF", systemImage: "square.and.arrow.down")
+                if isImporting {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("正在复制并分析 PDF…")
+                    }
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
+                } else {
+                    Label("导入我已获取的 PDF", systemImage: "square.and.arrow.down")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
             }
             .buttonStyle(.borderedProminent)
             .tint(AppTheme.accent)
+            .disabled(isImporting)
 
             Label("不上传 · 不同步 · 不修改原文件", systemImage: "lock.shield")
                 .font(.caption)
@@ -210,6 +222,7 @@ struct ProtocolLibraryView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(AppTheme.accent)
+                .disabled(isImporting)
             }
         }
         .padding(12)
@@ -298,11 +311,16 @@ struct ProtocolLibraryView: View {
     private func handleImport(_ result: Result<URL, Error>) {
         switch result {
         case let .success(url):
-            do {
-                let document = try model.protocolLibrary.importPDF(from: url)
-                editingDocument = document
-            } catch {
-                model.protocolLibrary.errorMessage = error.localizedDescription
+            Task { @MainActor in
+                isImporting = true
+                defer { isImporting = false }
+
+                do {
+                    let document = try await model.protocolLibrary.importPDF(from: url)
+                    editingDocument = document
+                } catch {
+                    model.protocolLibrary.errorMessage = error.localizedDescription
+                }
             }
         case let .failure(error):
             model.protocolLibrary.errorMessage = error.localizedDescription

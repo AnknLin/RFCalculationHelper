@@ -16,7 +16,8 @@ struct ProtocolReaderView: View {
 
                 PDFKitView(
                     fileURL: request.fileURL,
-                    searchText: request.searchText
+                    searchText: request.searchText,
+                    locationTarget: request.locationTarget
                 ) { status in
                     searchStatus = status
                 }
@@ -106,6 +107,7 @@ struct ProtocolReaderView: View {
 private struct PDFKitView: UIViewRepresentable {
     let fileURL: URL
     let searchText: String?
+    let locationTarget: ProtocolLocationTarget
     let onStatus: (String) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -120,6 +122,7 @@ private struct PDFKitView: UIViewRepresentable {
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = true
         view.backgroundColor = .secondarySystemBackground
+        context.coordinator.onStatus = onStatus
         configure(view, coordinator: context.coordinator)
         return view
     }
@@ -131,39 +134,106 @@ private struct PDFKitView: UIViewRepresentable {
 
     private func configure(_ view: PDFView, coordinator: Coordinator) {
         if coordinator.loadedURL != fileURL {
+            coordinator.searchTask?.cancel()
             coordinator.loadedURL = fileURL
-            coordinator.searchedText = nil
+            coordinator.searchedTarget = nil
             view.document = PDFDocument(url: fileURL)
 
             guard view.document != nil else {
                 report("无法打开这个 PDF 文件", coordinator: coordinator)
                 return
             }
-            report("已打开本地 PDF · 可双指缩放和翻页", coordinator: coordinator)
+
+            if locationTarget.isEmpty {
+                report("已打开本地 PDF · 可双指缩放和翻页", coordinator: coordinator)
+            }
         }
 
-        guard let searchText,
-              searchText.isEmpty == false,
-              coordinator.searchedText != searchText,
-              let document = view.document
+        guard locationTarget.isEmpty == false,
+              coordinator.searchedTarget != locationTarget,
+              view.document != nil
         else {
             return
         }
 
-        coordinator.searchedText = searchText
-        let selections = document.findString(
-            searchText,
-            withOptions: [.caseInsensitive, .diacriticInsensitive]
-        )
-        if let selection = selections.first {
-            selection.color = UIColor.systemYellow.withAlphaComponent(0.45)
-            view.setCurrentSelection(selection, animate: true)
-            if let page = selection.pages.first {
-                view.go(to: page)
+        coordinator.searchedTarget = locationTarget
+        locateTarget(in: view, coordinator: coordinator)
+    }
+
+    private func locateTarget(in view: PDFView, coordinator: Coordinator) {
+        coordinator.searchTask?.cancel()
+        let target = locationTarget
+        let fileURL = fileURL
+
+        report("正在后台定位协议位置…", coordinator: coordinator)
+        coordinator.searchTask = Task { @MainActor [weak view] in
+            let location = await Task.detached(priority: .userInitiated) { () -> ProtocolLocation? in
+                guard let document = PDFDocument(url: fileURL) else {
+                    return nil
+                }
+                return ProtocolLocator.locate(
+                    in: document,
+                    target: target,
+                    shouldCancel: { Task.isCancelled }
+                )
+            }.value
+
+            guard Task.isCancelled == false else { return }
+            guard let view,
+                  let document = view.document
+            else {
+                report("无法打开这个 PDF 文件", coordinator: coordinator)
+                return
             }
-            report("已定位关键文字 · 黄色高亮", coordinator: coordinator)
-        } else {
-            report("未找到关键文字，已停留在文档首页", coordinator: coordinator)
+
+            guard let location,
+                  let page = document.page(at: location.pageIndex)
+            else {
+                report("未找到条款、表号或关键文字，已停留在文档首页", coordinator: coordinator)
+                return
+            }
+
+            let destination = PDFDestination(
+                page: page,
+                at: CGPoint(x: 0, y: page.bounds(for: .cropBox).maxY)
+            )
+            view.go(to: destination)
+
+            if let searchText = target.searchText,
+               let pageText = page.string,
+               let textRange = pageText.range(
+                   of: searchText,
+                   options: [.caseInsensitive, .diacriticInsensitive]
+               ),
+               let selection = page.selection(
+                   for: NSRange(textRange, in: pageText)
+               ) {
+                selection.color = UIColor.systemYellow.withAlphaComponent(0.45)
+                view.setCurrentSelection(selection, animate: false)
+                view.go(to: destination)
+            }
+
+            report(
+                statusText(for: location, target: target),
+                coordinator: coordinator
+            )
+        }
+    }
+
+    private func statusText(
+        for location: ProtocolLocation,
+        target: ProtocolLocationTarget
+    ) -> String {
+        let pageNumber = location.pageIndex + 1
+        switch location.strategy {
+        case .clause:
+            return "已定位到条款 \(target.clause ?? "") · 第 \(pageNumber) 页"
+        case .table:
+            return "已定位到表 \(target.table ?? "") · 第 \(pageNumber) 页"
+        case .anchor:
+            return "已按关键文字定位 · 第 \(pageNumber) 页"
+        case .pageHint:
+            return "已按页码提示打开 · 第 \(pageNumber) 页"
         }
     }
 
@@ -175,7 +245,8 @@ private struct PDFKitView: UIViewRepresentable {
 
     final class Coordinator {
         var loadedURL: URL?
-        var searchedText: String?
+        var searchedTarget: ProtocolLocationTarget?
+        var searchTask: Task<Void, Never>?
         var onStatus: (String) -> Void = { _ in }
     }
 }

@@ -33,6 +33,7 @@ struct ProtocolReadRequest: Identifiable {
     let document: ProtocolDocument
     let fileURL: URL
     let searchText: String?
+    let locationTarget: ProtocolLocationTarget
     let citation: String
     let warningText: String?
 }
@@ -70,9 +71,15 @@ final class ProtocolLibraryStore {
     @ObservationIgnored
     private let fileManager: FileManager
 
+    @ObservationIgnored
+    private let applicationSupportDirectory: URL
+
     init(defaults: UserDefaults = .standard, fileManager: FileManager = .default) {
         self.defaults = defaults
         self.fileManager = fileManager
+        applicationSupportDirectory = fileManager
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("RFCalculationHelper", isDirectory: true)
         references = Self.loadReferences()
         loadDocuments()
     }
@@ -81,7 +88,7 @@ final class ProtocolLibraryStore {
         protocolsDirectory.appendingPathComponent(document.fileName, isDirectory: false)
     }
 
-    func importPDF(from sourceURL: URL) throws -> ProtocolDocument {
+    func importPDF(from sourceURL: URL) async throws -> ProtocolDocument {
         let accessed = sourceURL.startAccessingSecurityScopedResource()
         defer {
             if accessed {
@@ -92,40 +99,58 @@ final class ProtocolLibraryStore {
         guard sourceURL.pathExtension.lowercased() == "pdf" else {
             throw ProtocolLibraryError.unsupportedFile
         }
-        guard let pdf = PDFDocument(url: sourceURL) else {
-            throw ProtocolLibraryError.invalidPDF
-        }
 
         let id = UUID().uuidString
         let destination = protocolsDirectory.appendingPathComponent("\(id).pdf")
+        let displayName = sourceURL.deletingPathExtension().lastPathComponent
+        let fileManager = fileManager
+        let directory = protocolsDirectory
 
-        do {
-            try fileManager.copyItem(at: sourceURL, to: destination)
-        } catch {
-            throw ProtocolLibraryError.copyFailed
-        }
-
-        do {
-            let detected = detectMetadata(in: pdf)
-            let matchedReference = reference(forSpecification: detected.specification)
-            let document = ProtocolDocument(
-                id: id,
-                displayName: sourceURL.deletingPathExtension().lastPathComponent,
-                specification: detected.specification ?? matchedReference?.specification ?? "",
-                version: detected.version ?? matchedReference?.version ?? "待补充",
-                release: detected.release ?? matchedReference?.release ?? "",
-                fileName: destination.lastPathComponent,
-                importedAt: Date(),
-                pageCount: pdf.pageCount,
-                sha256: try sha256(for: destination)
+        let analysis = try await Task.detached(priority: .userInitiated) {
+            try fileManager.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true
             )
-            documents.insert(document, at: 0)
-            saveDocuments()
-            return document
-        } catch {
-            try? fileManager.removeItem(at: destination)
-            throw error
-        }
+
+            do {
+                try fileManager.copyItem(at: sourceURL, to: destination)
+            } catch {
+                throw ProtocolLibraryError.copyFailed
+            }
+
+            do {
+                guard let pdf = PDFDocument(url: destination) else {
+                    throw ProtocolLibraryError.invalidPDF
+                }
+                let detected = Self.detectMetadata(in: pdf)
+                return (
+                    specification: detected.specification,
+                    version: detected.version,
+                    release: detected.release,
+                    pageCount: pdf.pageCount,
+                    sha256: try Self.sha256(for: destination)
+                )
+            } catch {
+                try? fileManager.removeItem(at: destination)
+                throw error
+            }
+        }.value
+
+        let matchedReference = reference(forSpecification: analysis.specification)
+        let document = ProtocolDocument(
+            id: id,
+            displayName: displayName,
+            specification: analysis.specification ?? matchedReference?.specification ?? "",
+            version: analysis.version ?? matchedReference?.version ?? "待补充",
+            release: analysis.release ?? matchedReference?.release ?? "",
+            fileName: destination.lastPathComponent,
+            importedAt: Date(),
+            pageCount: analysis.pageCount,
+            sha256: analysis.sha256
+        )
+        documents.insert(document, at: 0)
+        saveDocuments()
+        return document
     }
 
     func update(_ document: ProtocolDocument) {
@@ -220,21 +245,14 @@ final class ProtocolLibraryStore {
             document: document,
             fileURL: url,
             searchText: source?.anchorText,
+            locationTarget: ProtocolLocationTarget(source: source),
             citation: citation,
             warningText: warningText
         )
     }
 
     private var protocolsDirectory: URL {
-        let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let directory = base
-            .appendingPathComponent("RFCalculationHelper", isDirectory: true)
-            .appendingPathComponent("Protocols", isDirectory: true)
-        try? fileManager.createDirectory(
-            at: directory,
-            withIntermediateDirectories: true
-        )
-        return directory
+        applicationSupportDirectory.appendingPathComponent("Protocols", isDirectory: true)
     }
 
     private func loadDocuments() {
@@ -255,7 +273,7 @@ final class ProtocolLibraryStore {
         defaults.set(data, forKey: Keys.documents)
     }
 
-    private func sha256(for url: URL) throws -> String {
+    private nonisolated static func sha256(for url: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
 
@@ -274,7 +292,7 @@ final class ProtocolLibraryStore {
             .replacingOccurrences(of: ".", with: "")
     }
 
-    private func detectMetadata(in pdf: PDFDocument) -> (
+    private nonisolated static func detectMetadata(in pdf: PDFDocument) -> (
         specification: String?,
         version: String?,
         release: String?
@@ -300,7 +318,7 @@ final class ProtocolLibraryStore {
         return (specification, version, release)
     }
 
-    private func firstMatch(in text: String, pattern: String) -> String? {
+    private nonisolated static func firstMatch(in text: String, pattern: String) -> String? {
         guard let expression = try? NSRegularExpression(pattern: pattern) else {
             return nil
         }
