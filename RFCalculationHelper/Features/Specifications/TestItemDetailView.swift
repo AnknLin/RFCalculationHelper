@@ -1,9 +1,14 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct TestItemDetailView: View {
     @Bindable var model: AppModel
     let test: TestItem
     var bandID: String? = nil
+    @State private var showingImporter = false
+    @State private var isImporting = false
+    @State private var pendingSource: SourceReference?
+    @State private var editingDocument: ProtocolDocument?
 
     private var activeProfiles: [TestProfile] {
         guard let bandID else { return [] }
@@ -46,6 +51,25 @@ struct TestItemDetailView: View {
         .signalBackground()
         .navigationTitle(test.title)
         .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(
+            isPresented: $showingImporter,
+            allowedContentTypes: [.pdf]
+        ) { result in
+            handleImport(result)
+        }
+        .sheet(item: $editingDocument, onDismiss: finishPendingLocation) { document in
+            ProtocolMetadataEditorView(document: document) { updated in
+                model.protocolLibrary.update(updated)
+            }
+        }
+        .alert(
+            "本地协议操作失败",
+            isPresented: errorAlertBinding
+        ) {
+            Button("知道了", role: .cancel) {}
+        } message: {
+            Text(model.protocolLibrary.errorMessage ?? "未知错误")
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -201,20 +225,31 @@ struct TestItemDetailView: View {
                     }
 
                     Button {
-                        model.openProtocol(source: source)
+                        accessProtocol(for: source)
                     } label: {
-                        Label(
-                            model.protocolLibrary.bestDocument(for: source) == nil
-                                ? "导入 PDF 并定位"
-                                : "定位本地协议原文",
-                            systemImage: "arrow.up.forward.app"
-                        )
+                        if isImporting, pendingSource?.id == source.id {
+                            HStack(spacing: 7) {
+                                ProgressView()
+                                Text("正在导入并定位…")
+                            }
                             .font(.caption.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
+                        } else {
+                            Label(
+                                model.protocolLibrary.bestDocument(for: source) == nil
+                                    ? "导入 PDF 并定位"
+                                    : "定位本地协议原文",
+                                systemImage: "arrow.up.forward.app"
+                            )
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                        }
                     }
                     .buttonStyle(.bordered)
                     .tint(AppTheme.accent)
+                    .disabled(isImporting)
 
                     if let urlString = source.sourceURL,
                        let url = URL(string: urlString) {
@@ -276,6 +311,59 @@ struct TestItemDetailView: View {
         ]
         .compactMap { $0 }
         .joined(separator: " · ")
+    }
+
+    private var errorAlertBinding: Binding<Bool> {
+        Binding(
+            get: { model.protocolLibrary.errorMessage != nil },
+            set: { showing in
+                if showing == false {
+                    model.protocolLibrary.errorMessage = nil
+                }
+            }
+        )
+    }
+
+    private func accessProtocol(for source: SourceReference) {
+        guard model.protocolLibrary.bestDocument(for: source) == nil else {
+            model.openProtocol(source: source)
+            return
+        }
+
+        pendingSource = source
+        showingImporter = true
+    }
+
+    private func handleImport(_ result: Result<URL, Error>) {
+        switch result {
+        case let .success(url):
+            Task { @MainActor in
+                isImporting = true
+                defer { isImporting = false }
+
+                do {
+                    let document = try await model.protocolLibrary.importPDF(from: url)
+                    if let source = pendingSource,
+                       model.protocolLibrary.bestDocument(for: source)?.id == document.id {
+                        model.openProtocol(source: source)
+                        pendingSource = nil
+                    } else {
+                        editingDocument = document
+                    }
+                } catch {
+                    pendingSource = nil
+                    model.protocolLibrary.errorMessage = error.localizedDescription
+                }
+            }
+        case .failure:
+            pendingSource = nil
+        }
+    }
+
+    private func finishPendingLocation() {
+        guard let source = pendingSource else { return }
+        pendingSource = nil
+        model.openProtocol(source: source)
     }
 }
 

@@ -9,82 +9,70 @@ struct ProtocolLibraryView: View {
     @State private var documentToDelete: ProtocolDocument?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(spacing: 16) {
-                    importCard
-                    referenceLibraryCard
+        ScrollView {
+            LazyVStack(spacing: 16) {
+                importCard
+                referenceLibraryCard
 
-                    if model.protocolLibrary.documents.isEmpty {
-                        EmptyStateView(
-                            icon: "doc.badge.plus",
-                            title: "还没有本地协议",
-                            message: "从“文件”App 导入你有权使用的 3GPP PDF。文件只复制到本机，不会上传。"
-                        )
-                        .appCard()
-                    } else {
-                        ForEach(model.protocolLibrary.documents) { document in
-                            documentRow(document)
-                        }
+                if model.protocolLibrary.documents.isEmpty {
+                    EmptyStateView(
+                        icon: "doc.badge.plus",
+                        title: "还没有本地协议",
+                        message: "从“文件”App 导入你有权使用的 3GPP PDF。文件只复制到本机，不会上传。"
+                    )
+                    .appCard()
+                } else {
+                    ForEach(model.protocolLibrary.documents) { document in
+                        documentRow(document)
                     }
+                }
 
-                    privacyCard
+                privacyCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 36)
+        }
+        .signalBackground()
+        .navigationTitle("协议与出处")
+        .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(
+            isPresented: $showingImporter,
+            allowedContentTypes: [.pdf]
+        ) { result in
+            handleImport(result)
+        }
+        .sheet(item: $editingDocument) { document in
+            ProtocolMetadataEditorView(document: document) { updated in
+                model.protocolLibrary.update(updated)
+            }
+        }
+        .confirmationDialog(
+            "删除 App 内的 PDF 副本？",
+            isPresented: Binding(
+                get: { documentToDelete != nil },
+                set: { if $0 == false { documentToDelete = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("删除本地副本", role: .destructive) {
+                if let documentToDelete {
+                    model.protocolLibrary.delete(documentToDelete)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 110)
+                documentToDelete = nil
             }
-            .signalBackground()
-            .navigationTitle("协议与出处")
-            .fileImporter(
-                isPresented: $showingImporter,
-                allowedContentTypes: [.pdf]
-            ) { result in
-                handleImport(result)
+            Button("取消", role: .cancel) {
+                documentToDelete = nil
             }
-            .sheet(item: $editingDocument) { document in
-                ProtocolMetadataEditorView(document: document) { updated in
-                    model.protocolLibrary.update(updated)
-                }
-            }
-            .confirmationDialog(
-                "删除 App 内的 PDF 副本？",
-                isPresented: Binding(
-                    get: { documentToDelete != nil },
-                    set: { if $0 == false { documentToDelete = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button("删除本地副本", role: .destructive) {
-                    if let documentToDelete {
-                        model.protocolLibrary.delete(documentToDelete)
-                    }
-                    documentToDelete = nil
-                }
-                Button("取消", role: .cancel) {
-                    documentToDelete = nil
-                }
-            } message: {
-                Text("原文件不会被修改。删除后，关联测试项会显示“文档未导入”。")
-            }
-            .alert(
-                "请先导入协议",
-                isPresented: $model.protocolImportPrompt
-            ) {
-                Button("选择 PDF") {
-                    showingImporter = true
-                }
-                Button("稍后", role: .cancel) {}
-            } message: {
-                Text("没有找到对应规范号的本地文件。导入后，可回到测试项再次定位。")
-            }
-            .alert(
-                "本地协议操作失败",
-                isPresented: errorAlertBinding
-            ) {
-                Button("知道了", role: .cancel) {}
-            } message: {
-                Text(model.protocolLibrary.errorMessage ?? "未知错误")
-            }
+        } message: {
+            Text("原文件不会被修改。删除后，关联测试项会显示“文档未导入”。")
+        }
+        .alert(
+            "本地协议操作失败",
+            isPresented: errorAlertBinding
+        ) {
+            Button("知道了", role: .cancel) {}
+        } message: {
+            Text(model.protocolLibrary.errorMessage ?? "未知错误")
         }
     }
 

@@ -35,103 +35,113 @@ enum AppearancePreference: String, CaseIterable, Identifiable {
 
 enum AppTheme {
     static let background = adaptive(
-        light: rgb(255, 255, 255),
-        dark: rgb(19, 15, 18)
+        light: rgb(255, 248, 251),
+        dark: rgb(10, 8, 11)
+    )
+
+    static let backgroundTop = adaptive(
+        light: rgb(255, 250, 252),
+        dark: rgb(23, 19, 24)
     )
 
     static let surface = adaptive(
         light: rgb(255, 255, 255),
-        dark: rgb(34, 26, 31)
+        dark: rgb(33, 27, 31)
     )
 
     static let elevatedSurface = adaptive(
-        light: rgb(252, 240, 245),
-        dark: rgb(45, 34, 40)
+        light: rgb(255, 241, 247),
+        dark: rgb(48, 36, 43)
     )
 
     static let textPrimary = adaptive(
-        light: rgb(43, 29, 37),
-        dark: rgb(255, 247, 251)
+        light: rgb(48, 38, 44),
+        dark: rgb(249, 245, 247)
     )
 
     static let textSecondary = adaptive(
-        light: rgb(119, 99, 109),
-        dark: rgb(196, 171, 183)
+        light: rgb(116, 100, 108),
+        dark: rgb(190, 182, 186)
     )
 
     static let divider = adaptive(
-        light: rgb(238, 221, 228),
-        dark: rgb(67, 52, 59)
+        light: rgb(245, 222, 232),
+        dark: rgb(80, 61, 70)
     )
 
     static let accent = adaptive(
-        light: rgb(210, 55, 125),
-        dark: rgb(255, 121, 177)
+        light: rgb(185, 65, 112),
+        dark: rgb(255, 160, 195)
     )
 
     static let accentSoft = adaptive(
-        light: rgb(252, 231, 240),
-        dark: rgb(66, 34, 48)
+        light: rgb(255, 234, 243),
+        dark: rgb(74, 40, 55)
     )
 
     static let accentPink = adaptive(
-        light: rgb(224, 66, 142),
-        dark: rgb(255, 137, 188)
+        light: rgb(194, 74, 121),
+        dark: rgb(244, 176, 202)
     )
 
     static let accentPinkSoft = adaptive(
-        light: rgb(255, 237, 245),
-        dark: rgb(72, 32, 50)
+        light: rgb(255, 240, 246),
+        dark: rgb(78, 43, 58)
     )
 
     static let violet = adaptive(
-        light: rgb(139, 93, 153),
-        dark: rgb(211, 157, 215)
+        light: rgb(124, 106, 166),
+        dark: rgb(199, 183, 245)
     )
 
     static let uplink = adaptive(
-        light: rgb(62, 106, 196),
-        dark: rgb(126, 166, 255)
+        light: rgb(73, 113, 198),
+        dark: rgb(138, 180, 255)
     )
 
     static let uplinkSoft = adaptive(
-        light: rgb(233, 241, 255),
-        dark: rgb(34, 44, 69)
+        light: rgb(238, 243, 255),
+        dark: rgb(23, 36, 60)
     )
 
     static let downlink = adaptive(
-        light: rgb(208, 55, 125),
-        dark: rgb(255, 122, 178)
+        light: rgb(68, 130, 110),
+        dark: rgb(115, 214, 189)
     )
 
     static let downlinkSoft = adaptive(
-        light: rgb(255, 233, 242),
-        dark: rgb(68, 33, 49)
+        light: rgb(234, 247, 242),
+        dark: rgb(20, 48, 39)
     )
 
     static let warning = adaptive(
-        light: rgb(160, 102, 24),
-        dark: rgb(241, 190, 116)
+        light: rgb(148, 104, 31),
+        dark: rgb(243, 199, 125)
     )
 
     static let warningSoft = adaptive(
-        light: rgb(255, 246, 226),
-        dark: rgb(59, 45, 30)
+        light: rgb(255, 247, 229),
+        dark: rgb(44, 36, 23)
     )
 
     static let danger = adaptive(
-        light: rgb(184, 46, 72),
-        dark: rgb(255, 124, 146)
+        light: rgb(178, 72, 91),
+        dark: rgb(255, 154, 168)
     )
 
     static let dangerSoft = adaptive(
-        light: rgb(255, 235, 239),
-        dark: rgb(65, 28, 37)
+        light: rgb(253, 238, 241),
+        dark: rgb(47, 23, 28)
     )
 
     static let signalLine = adaptive(
-        light: rgb(199, 139, 165),
-        dark: rgb(120, 79, 98)
+        light: rgb(231, 184, 202),
+        dark: rgb(141, 99, 117)
+    )
+
+    static let onAccent = adaptive(
+        light: rgb(255, 255, 255),
+        dark: rgb(20, 18, 20)
     )
 
     static let cornerRadius: CGFloat = 18
@@ -164,6 +174,8 @@ enum AppTheme {
 }
 
 struct AppCardModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
     let padding: CGFloat
 
     func body(content: Content) -> some View {
@@ -173,9 +185,16 @@ struct AppCardModifier: ViewModifier {
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadius, style: .continuous)
-                    .stroke(AppTheme.divider.opacity(0.9), lineWidth: 1)
+                    .stroke(
+                        AppTheme.divider.opacity(colorScheme == .dark ? 1 : 0.9),
+                        lineWidth: 1
+                    )
             }
-            .shadow(color: .black.opacity(0.035), radius: 12, y: 5)
+            .shadow(
+                color: .black.opacity(colorScheme == .dark ? 0.55 : 0.04),
+                radius: colorScheme == .dark ? 16 : 12,
+                y: 5
+            )
     }
 }
 
@@ -248,8 +267,34 @@ struct EmptyStateView: View {
 }
 
 struct SignalBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        AppTheme.background
+        ZStack {
+            AppTheme.background
+
+            if colorScheme == .light {
+                LinearGradient(
+                    colors: [
+                        AppTheme.accentPinkSoft,
+                        AppTheme.background.opacity(0.35),
+                        AppTheme.background
+                    ],
+                    startPoint: .topTrailing,
+                    endPoint: .bottomLeading
+                )
+                .opacity(0.75)
+            } else {
+                LinearGradient(
+                    colors: [
+                        AppTheme.backgroundTop,
+                        AppTheme.background
+                    ],
+                    startPoint: .topTrailing,
+                    endPoint: .bottomLeading
+                )
+            }
+        }
         .ignoresSafeArea()
         .accessibilityHidden(true)
     }

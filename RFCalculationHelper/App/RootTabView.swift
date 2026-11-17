@@ -17,12 +17,6 @@ struct RootTabView: View {
                     Label("规范", systemImage: "list.bullet.rectangle.portrait")
                 }
 
-            ProtocolLibraryView(model: model)
-                .tag(AppTab.protocols)
-                .tabItem {
-                    Label("协议", systemImage: "doc.text.magnifyingglass")
-                }
-
             FavoritesView(model: model)
                 .tag(AppTab.library)
                 .tabItem {

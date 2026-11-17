@@ -1,5 +1,56 @@
 import SwiftUI
 
+enum ChannelResultSelection: Equatable {
+    case channel(Int64)
+    case frequency(Double)
+
+    static func resolve(
+        fraction: Double,
+        inputMode: ChannelInputMode,
+        lowerChannel: Int64?,
+        upperChannel: Int64?,
+        lowerFrequencyMHz: Double,
+        upperFrequencyMHz: Double
+    ) -> ChannelResultSelection {
+        let fraction = min(max(fraction, 0), 1)
+
+        if inputMode == .channel,
+           let lowerChannel,
+           let upperChannel {
+            let channel = lowerChannel
+                + Int64((Double(upperChannel - lowerChannel) * fraction).rounded())
+            return .channel(min(max(channel, lowerChannel), upperChannel))
+        }
+
+        return .frequency(
+            lowerFrequencyMHz
+                + (upperFrequencyMHz - lowerFrequencyMHz) * fraction
+        )
+    }
+
+    static func resolve(
+        channel: Int64,
+        inputMode: ChannelInputMode,
+        lowerChannel: Int64,
+        upperChannel: Int64,
+        lowerFrequencyMHz: Double,
+        upperFrequencyMHz: Double
+    ) -> ChannelResultSelection {
+        let clampedChannel = min(max(channel, lowerChannel), upperChannel)
+        let fraction = upperChannel == lowerChannel
+            ? 0
+            : Double(clampedChannel - lowerChannel) / Double(upperChannel - lowerChannel)
+        return resolve(
+            fraction: fraction,
+            inputMode: inputMode,
+            lowerChannel: lowerChannel,
+            upperChannel: upperChannel,
+            lowerFrequencyMHz: lowerFrequencyMHz,
+            upperFrequencyMHz: upperFrequencyMHz
+        )
+    }
+}
+
 struct ChannelResultCard: View {
     let result: DirectionalChannelResult
     let inputMode: ChannelInputMode
@@ -7,7 +58,11 @@ struct ChannelResultCard: View {
     let onSelectFrequency: (Double) -> Void
 
     private var accent: Color {
-        result.direction == .uplink ? AppTheme.uplink : AppTheme.downlink
+        switch result.direction {
+        case .uplink: AppTheme.uplink
+        case .downlink: AppTheme.downlink
+        case .uplinkDownlink: AppTheme.violet
+        }
     }
 
     private var directionTitle: String {
@@ -50,7 +105,7 @@ struct ChannelResultCard: View {
                 Text(inputTitle)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(AppTheme.textSecondary)
-                Image(systemName: result.direction == .uplink ? "arrow.up.right" : "arrow.down.left")
+                Image(systemName: directionIcon)
                     .font(.caption.weight(.bold))
                     .foregroundStyle(accent)
             }
@@ -94,9 +149,9 @@ struct ChannelResultCard: View {
                 if let lowerChannel = result.lowerChannel,
                    let middleChannel = result.middleChannel,
                    let upperChannel = result.upperChannel {
-                    channelButton(label: "低", channel: lowerChannel)
-                    channelButton(label: "中", channel: middleChannel)
-                    channelButton(label: "高", channel: upperChannel)
+                    channelButton(label: "低", channel: lowerChannel, fraction: 0)
+                    channelButton(label: "中", channel: middleChannel, fraction: 0.5)
+                    channelButton(label: "高", channel: upperChannel, fraction: 1)
                 } else {
                     HStack(spacing: 8) {
                         Image(systemName: "slider.horizontal.below.square.filled.and.square")
@@ -135,9 +190,20 @@ struct ChannelResultCard: View {
 
     private var interactionHint: String {
         if result.lowerChannel != nil {
+            if inputMode == .frequency {
+                return "拖动游标或选择低 / 中 / 高时，会继续按频率显示和输入。"
+            }
             return "拖动游标按信道步进；低、中、高按钮可直接跳到边界和中心。"
         }
         return "动态 ARFCN 频段会按频率拖动，实际信道号由网络配置决定。"
+    }
+
+    private var directionIcon: String {
+        switch result.direction {
+        case .uplink: "arrow.up.right"
+        case .downlink: "arrow.down.left"
+        case .uplinkDownlink: "arrow.up.arrow.down"
+        }
     }
 
     private var interactiveChart: some View {
@@ -225,27 +291,40 @@ struct ChannelResultCard: View {
     }
 
     private func selectAtFraction(_ fraction: Double) {
-        if let lower = result.lowerChannel, let upper = result.upperChannel {
-            let channel = lower + Int64(
-                (Double(upper - lower) * fraction).rounded()
+        apply(
+            ChannelResultSelection.resolve(
+                fraction: fraction,
+                inputMode: inputMode,
+                lowerChannel: result.lowerChannel,
+                upperChannel: result.upperChannel,
+                lowerFrequencyMHz: result.frequencyLowerMHz,
+                upperFrequencyMHz: result.frequencyUpperMHz
             )
-            onSelectChannel(min(max(channel, lower), upper))
-        } else {
-            let frequency = result.frequencyLowerMHz
-                + (result.frequencyUpperMHz - result.frequencyLowerMHz) * fraction
-            onSelectFrequency(frequency)
-        }
+        )
     }
 
-    private func channelButton(label: String, channel: Int64) -> some View {
+    private func channelButton(
+        label: String,
+        channel: Int64,
+        fraction: Double
+    ) -> some View {
         Button {
-            onSelectChannel(channel)
+            apply(
+                ChannelResultSelection.resolve(
+                    channel: channel,
+                    inputMode: inputMode,
+                    lowerChannel: result.lowerChannel ?? channel,
+                    upperChannel: result.upperChannel ?? channel,
+                    lowerFrequencyMHz: result.frequencyLowerMHz,
+                    upperFrequencyMHz: result.frequencyUpperMHz
+                )
+            )
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label.uppercased())
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(AppTheme.textSecondary)
-                Text(String(channel))
+                Text(presetValue(channel: channel, fraction: fraction))
                     .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(AppTheme.textPrimary)
                     .lineLimit(1)
@@ -258,7 +337,28 @@ struct ChannelResultCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label)信道 \(channel)，点按使用该信道")
+        .accessibilityLabel(
+            "\(label)\(inputMode == .channel ? "信道" : "频率") "
+                + "\(presetValue(channel: channel, fraction: fraction))，点按使用"
+        )
+    }
+
+    private func apply(_ selection: ChannelResultSelection) {
+        switch selection {
+        case let .channel(channel):
+            onSelectChannel(channel)
+        case let .frequency(frequency):
+            onSelectFrequency(frequency)
+        }
+    }
+
+    private func presetValue(channel: Int64, fraction: Double) -> String {
+        guard inputMode == .frequency else {
+            return String(channel)
+        }
+        let frequency = result.frequencyLowerMHz
+            + (result.frequencyUpperMHz - result.frequencyLowerMHz) * fraction
+        return ChannelFormatting.frequency(frequency)
     }
 
     private func formatError(_ value: Double) -> String {

@@ -40,7 +40,7 @@ struct FavoritesView: View {
                             Text(appearance.title)
                                 .font(.caption.weight(.semibold))
                         }
-                        .foregroundStyle(selected ? AppTheme.surface : AppTheme.textSecondary)
+                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(selected ? AppTheme.accent : AppTheme.elevatedSurface)

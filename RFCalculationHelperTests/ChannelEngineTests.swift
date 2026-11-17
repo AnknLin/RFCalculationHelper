@@ -282,6 +282,45 @@ final class ChannelEngineTests: XCTestCase {
         XCTAssertEqual(result.frequencyMHz, 3_509.76, accuracy: 0.000_001)
     }
 
+    func testFrequencySliderSelectionStaysInFrequencyMode() {
+        let selection = ChannelResultSelection.resolve(
+            fraction: 0.5,
+            inputMode: .frequency,
+            lowerChannel: 100,
+            upperChannel: 200,
+            lowerFrequencyMHz: 1_000,
+            upperFrequencyMHz: 1_100
+        )
+
+        XCTAssertEqual(selection, .frequency(1_050))
+    }
+
+    func testChannelSliderSelectionStaysInChannelMode() {
+        let selection = ChannelResultSelection.resolve(
+            fraction: 0.5,
+            inputMode: .channel,
+            lowerChannel: 100,
+            upperChannel: 200,
+            lowerFrequencyMHz: 1_000,
+            upperFrequencyMHz: 1_100
+        )
+
+        XCTAssertEqual(selection, .channel(150))
+    }
+
+    func testFrequencyPresetSelectionConvertsPresetToFrequency() {
+        let selection = ChannelResultSelection.resolve(
+            channel: 180,
+            inputMode: .frequency,
+            lowerChannel: 100,
+            upperChannel: 200,
+            lowerFrequencyMHz: 1_000,
+            upperFrequencyMHz: 1_100
+        )
+
+        XCTAssertEqual(selection, .frequency(1_080))
+    }
+
     private func makeBand(
         id: String,
         rat: RadioAccessTechnology,

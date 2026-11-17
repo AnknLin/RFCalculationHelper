@@ -4,7 +4,6 @@ import Observation
 enum AppTab: Hashable {
     case query
     case specifications
-    case protocols
     case library
 }
 
@@ -33,7 +32,6 @@ final class AppModel {
     var sharedQuery = ChannelQueryState()
     var specificationBandFilterID: String?
     var activeProtocolRead: ProtocolReadRequest?
-    var protocolImportPrompt = false
 
     var favoriteBandIDs: Set<String> {
         didSet { saveFavorites() }
@@ -251,8 +249,6 @@ final class AppModel {
     @discardableResult
     func openProtocol(source: SourceReference) -> Bool {
         guard let document = protocolLibrary.bestDocument(for: source) else {
-            protocolImportPrompt = true
-            selectedTab = .protocols
             return false
         }
 
@@ -264,7 +260,6 @@ final class AppModel {
             return true
         } catch {
             protocolLibrary.errorMessage = error.localizedDescription
-            selectedTab = .protocols
             return false
         }
     }

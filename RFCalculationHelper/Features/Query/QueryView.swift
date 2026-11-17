@@ -5,6 +5,7 @@ struct QueryView: View {
     @Bindable var model: AppModel
     @FocusState private var focusedDirection: LinkDirection?
     @State private var copiedDirection: LinkDirection?
+    @State private var confirmedDirection: LinkDirection?
 
     var body: some View {
         NavigationStack {
@@ -189,13 +190,13 @@ struct QueryView: View {
     private func directionalQueryCard(direction: LinkDirection) -> some View {
         let state = model.queryState(for: direction)
         let band = model.selectedBand
-        let accent = direction == .uplink ? AppTheme.uplink : AppTheme.accent
+        let accent = directionAccent(direction)
 
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(direction == .uplink ? AppTheme.uplinkSoft : AppTheme.accentSoft)
+                        .fill(directionSoftColor(direction))
                     Image(systemName: directionIcon(direction))
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(accent)
@@ -226,11 +227,12 @@ struct QueryView: View {
                 ForEach(availableInputModes(for: band)) { mode in
                     let selected = state.mode == mode
                     Button {
+                        confirmedDirection = nil
                         model.selectQueryMode(mode, for: direction)
                     } label: {
                         Text(mode == .channel ? "信道号" : "频率 MHz")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(selected ? Color.white : AppTheme.textSecondary)
+                            .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.textSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 9)
                             .background {
@@ -247,7 +249,10 @@ struct QueryView: View {
                     state.mode == .channel ? channelPlaceholder(for: direction) : "例如 3500.5",
                     text: Binding(
                         get: { model.queryState(for: direction).input },
-                        set: { model.updateQueryInput($0, for: direction) }
+                        set: { input in
+                            confirmedDirection = nil
+                            model.updateQueryInput(input, for: direction)
+                        }
                     )
                 )
                 .font(.title2.monospacedDigit().weight(.semibold))
@@ -262,17 +267,34 @@ struct QueryView: View {
                 }
 
                 Button {
+                    confirmedDirection = direction
                     model.runQuery(for: direction)
                     focusedDirection = nil
+                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.1))
+                        if confirmedDirection == direction {
+                            confirmedDirection = nil
+                        }
+                    }
                 } label: {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 46, height: 46)
-                        .background(accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    HStack(spacing: 5) {
+                        Image(
+                            systemName: confirmedDirection == direction
+                                ? "checkmark"
+                                : "checkmark.circle"
+                        )
+                        .contentTransition(.symbolEffect(.replace))
+                        Text(confirmedDirection == direction ? "已更新" : "确认")
+                    }
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.onAccent)
+                    .frame(width: 74, height: 46)
+                    .background(accent)
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                 }
-                .accessibilityLabel("重新计算\(directionTitle(direction))")
+                .accessibilityLabel("确认\(directionTitle(direction))输入并收起键盘")
+                .accessibilityHint("输入会实时计算，点按可确认当前结果")
             }
 
             Label(
@@ -295,11 +317,11 @@ struct QueryView: View {
                     result: result,
                     inputMode: state.mode,
                     onSelectChannel: { channel in
-                        model.selectQueryMode(.channel, for: direction)
+                        confirmedDirection = nil
                         model.updateQueryInput(String(channel), for: direction)
                     },
                     onSelectFrequency: { frequency in
-                        model.selectQueryMode(.frequency, for: direction)
+                        confirmedDirection = nil
                         model.updateQueryInput(
                             String(format: "%.6f", frequency),
                             for: direction
@@ -361,6 +383,22 @@ struct QueryView: View {
         case .uplink: "arrow.up.right"
         case .downlink: "arrow.down.left"
         case .uplinkDownlink: "arrow.up.arrow.down"
+        }
+    }
+
+    private func directionAccent(_ direction: LinkDirection) -> Color {
+        switch direction {
+        case .uplink: AppTheme.uplink
+        case .downlink: AppTheme.downlink
+        case .uplinkDownlink: AppTheme.violet
+        }
+    }
+
+    private func directionSoftColor(_ direction: LinkDirection) -> Color {
+        switch direction {
+        case .uplink: AppTheme.uplinkSoft
+        case .downlink: AppTheme.downlinkSoft
+        case .uplinkDownlink: AppTheme.accentSoft
         }
     }
 

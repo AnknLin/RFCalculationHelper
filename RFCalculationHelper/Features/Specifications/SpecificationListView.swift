@@ -9,6 +9,7 @@ struct SpecificationListView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 14) {
+                    protocolLibraryCard
                     filterCard
 
                     if filteredTests.isEmpty {
@@ -49,6 +50,50 @@ struct SpecificationListView: View {
         }
     }
 
+    private var protocolLibraryCard: some View {
+        NavigationLink {
+            ProtocolLibraryView(model: model)
+        } label: {
+            HStack(spacing: 13) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(AppTheme.accentSoft)
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(AppTheme.accent)
+                }
+                .frame(width: 46, height: 46)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("协议与出处")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text(protocolLibrarySummary)
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 4)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+            .appCard(padding: 14)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var protocolLibrarySummary: String {
+        let documentCount = model.protocolLibrary.documents.count
+        let referenceCount = model.protocolLibrary.references.count
+        if let latest = model.protocolLibrary.documents.first {
+            return "\(documentCount) 份本地 PDF · 最近：\(latest.displayName)"
+        }
+        return "\(referenceCount) 份内置索引 · 导入 PDF 后可直接定位规范条款"
+    }
+
     private var filterCard: some View {
         VStack(spacing: 13) {
             HStack(spacing: 6) {
@@ -63,7 +108,7 @@ struct SpecificationListView: View {
                             Text(rat.familyTitle)
                                 .font(.system(size: 8, weight: .bold))
                         }
-                        .foregroundStyle(selected ? Color.white : AppTheme.textSecondary)
+                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background {
@@ -133,7 +178,7 @@ struct SpecificationListView: View {
         } label: {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(selected ? AppTheme.surface : AppTheme.textSecondary)
+                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.textSecondary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(selected ? AppTheme.accent : AppTheme.elevatedSurface)
