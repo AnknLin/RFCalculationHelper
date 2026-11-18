@@ -321,6 +321,340 @@ final class ChannelEngineTests: XCTestCase {
         XCTAssertEqual(selection, .frequency(1_080))
     }
 
+    func testNRCarrierWindowShrinksWithBandwidth() throws {
+        let band = makeBand(
+            id: "NR.n78",
+            rat: .nr,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 3_300,
+                    upperMHz: 3_800
+                )
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplinkDownlink, lower: 620_000, upper: 653_333)
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [10, 100]
+        )
+
+        let narrow = try engine.carrierWindow(
+            for: 10,
+            in: band,
+            direction: .uplinkDownlink
+        )
+        let wide = try engine.carrierWindow(
+            for: 100,
+            in: band,
+            direction: .uplinkDownlink
+        )
+
+        XCTAssertEqual(narrow.frequencyLowerMHz, 3_305.01, accuracy: 0.000_001)
+        XCTAssertEqual(narrow.frequencyUpperMHz, 3_795, accuracy: 0.000_001)
+        XCTAssertEqual(narrow.lowerChannel, 620_334)
+        XCTAssertEqual(narrow.upperChannel, 653_000)
+        XCTAssertEqual(wide.frequencyLowerMHz, 3_350.01, accuracy: 0.000_001)
+        XCTAssertEqual(wide.frequencyUpperMHz, 3_750, accuracy: 0.000_001)
+        XCTAssertEqual(wide.lowerChannel, 623_334)
+        XCTAssertEqual(wide.upperChannel, 650_000)
+        XCTAssertGreaterThan(wide.lowerChannel ?? 0, narrow.lowerChannel ?? 0)
+        XCTAssertLessThan(wide.upperChannel ?? 0, narrow.upperChannel ?? 0)
+    }
+
+    func testNR100MHzQueryRejectsChannelOutsideFullCarrierWindow() {
+        let band = makeBand(
+            id: "NR.n78",
+            rat: .nr,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 3_300,
+                    upperMHz: 3_800
+                )
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplinkDownlink, lower: 620_000, upper: 653_333)
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [10, 100]
+        )
+
+        XCTAssertThrowsError(
+            try engine.calculateDirection(
+                band: band,
+                mode: .channel,
+                rawInput: "621000",
+                direction: .uplinkDownlink,
+                bandwidthMHz: 100
+            )
+        ) { error in
+            guard case let ChannelQueryError.channelOutOfRange(_, lower, upper) = error else {
+                return XCTFail("Expected channelOutOfRange, got \(error)")
+            }
+            XCTAssertEqual(lower, 623_334)
+            XCTAssertEqual(upper, 650_000)
+        }
+    }
+
+    func testNRBandwidthSCSAndRBConfigurations() {
+        let engine = TransmissionConfigurationEngine()
+        let band = makeBand(
+            id: "NR.n78",
+            rat: .nr,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 3_300,
+                    upperMHz: 3_800
+                )
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplinkDownlink, lower: 620_000, upper: 653_333)
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [10, 100]
+        )
+
+        XCTAssertEqual(
+            engine.subcarrierSpacings(for: band, bandwidthMHz: 100),
+            [30, 60]
+        )
+        XCTAssertEqual(
+            engine.maxResourceBlocks(
+                for: band,
+                bandwidthMHz: 100,
+                subcarrierSpacingKHz: 30
+            ),
+            273
+        )
+        XCTAssertEqual(
+            engine.maxResourceBlocks(
+                for: band,
+                bandwidthMHz: 100,
+                subcarrierSpacingKHz: 60
+            ),
+            135
+        )
+
+        let bandWithout60KHz = makeBand(
+            id: "NR.n5",
+            rat: .nr,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 824, upperMHz: 849),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 869, upperMHz: 894)
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplink, lower: 164_800, upper: 169_800),
+                ChannelRange(direction: .downlink, lower: 173_800, upper: 178_800)
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [5, 10]
+        )
+        XCTAssertEqual(
+            engine.subcarrierSpacings(
+                for: bandWithout60KHz,
+                bandwidthMHz: 5
+            ),
+            [15]
+        )
+        XCTAssertEqual(
+            engine.subcarrierSpacings(
+                for: bandWithout60KHz,
+                bandwidthMHz: 10
+            ),
+            [15, 30]
+        )
+    }
+
+    func testLTE20MHzUses100ResourceBlocks() {
+        let engine = TransmissionConfigurationEngine()
+        let band = makeBand(
+            id: "LTE.B3",
+            rat: .lte,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 1_710, upperMHz: 1_785),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 1_805, upperMHz: 1_880)
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplink, lower: 19_200, upper: 19_949),
+                ChannelRange(direction: .downlink, lower: 1_200, upper: 1_949)
+            ],
+            plan: ChannelPlan(kind: .lteFormula, uplinkOffset: 19_200, downlinkOffset: 1_200),
+            bandwidthsMHz: [1.4, 3, 5, 10, 15, 20]
+        )
+
+        XCTAssertEqual(
+            engine.maxResourceBlocks(
+                for: band,
+                bandwidthMHz: 20,
+                subcarrierSpacingKHz: nil
+            ),
+            100
+        )
+    }
+
+    func testMCSTablesMapToExpectedModulation() {
+        XCTAssertEqual(MCSTableKind.nr64.modulation(for: 0), .qpsk)
+        XCTAssertEqual(MCSTableKind.nr64.modulation(for: 10), .qam16)
+        XCTAssertEqual(MCSTableKind.nr64.modulation(for: 28), .qam64)
+        XCTAssertEqual(MCSTableKind.nr256.modulation(for: 5), .qam16)
+        XCTAssertEqual(MCSTableKind.nr256.modulation(for: 27), .qam256)
+        XCTAssertEqual(MCSTableKind.lte64.modulation(for: 9), .qpsk)
+        XCTAssertEqual(MCSTableKind.lte256.modulation(for: 20), .qam256)
+        XCTAssertEqual(MCSTableKind.nr64.firstIndex(for: .qam16), 10)
+        XCTAssertEqual(MCSTableKind.nr256.firstIndex(for: .qam256), 20)
+        XCTAssertNil(MCSTableKind.nr64.firstIndex(for: .qam256))
+    }
+
+    func testBand41SpectrumModesIncludeSingleAndContiguousCA() {
+        let engine = TransmissionConfigurationEngine()
+        let band = makeBand(
+            id: "LTE.B41",
+            rat: .lte,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 2_496,
+                    upperMHz: 2_690
+                )
+            ],
+            channelRanges: [
+                ChannelRange(
+                    direction: .uplinkDownlink,
+                    lower: 39_650,
+                    upper: 41_589
+                )
+            ],
+            plan: ChannelPlan(
+                kind: .lteFormula,
+                uplinkOffset: 39_650,
+                downlinkOffset: 39_650
+            ),
+            bandwidthsMHz: [5, 10, 15, 20]
+        )
+
+        let modes = engine.spectrumModes(for: band)
+
+        XCTAssertEqual(modes.map(\.classLetter), ["A", "C", "D", "E", "F"])
+        XCTAssertEqual(modes.map(\.componentCarrierCount), [1, 2, 3, 4, 5])
+        XCTAssertEqual(modes.last?.configurationName, "CA_41F")
+        XCTAssertEqual(modes.last?.aggregatedBandwidthMHz, 100)
+        XCTAssertFalse(modes[0].isSegmented)
+        XCTAssertTrue(modes[1].isSegmented)
+    }
+
+    func testBand41AggregatedCarrierWindowDiffersFromSingleCarrier() throws {
+        let band = makeBand(
+            id: "LTE.B41",
+            rat: .lte,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 2_496,
+                    upperMHz: 2_690
+                )
+            ],
+            channelRanges: [
+                ChannelRange(
+                    direction: .uplinkDownlink,
+                    lower: 39_650,
+                    upper: 41_589
+                )
+            ],
+            plan: ChannelPlan(
+                kind: .lteFormula,
+                uplinkOffset: 39_650,
+                downlinkOffset: 39_650
+            ),
+            bandwidthsMHz: [20]
+        )
+
+        let single = try engine.carrierWindow(
+            for: 20,
+            in: band,
+            direction: .uplinkDownlink
+        )
+        let aggregated = try engine.carrierWindow(
+            for: 100,
+            in: band,
+            direction: .uplinkDownlink,
+            allowsAggregatedBandwidth: true
+        )
+
+        XCTAssertEqual(single.lowerChannel, 39_750)
+        XCTAssertEqual(single.upperChannel, 41_490)
+        XCTAssertEqual(aggregated.lowerChannel, 40_150)
+        XCTAssertEqual(aggregated.upperChannel, 41_090)
+        XCTAssertEqual(aggregated.frequencyLowerMHz, 2_546, accuracy: 0.000_001)
+        XCTAssertEqual(aggregated.frequencyUpperMHz, 2_640, accuracy: 0.000_001)
+    }
+
+    func testNRn78SpectrumModesInclude200And300MHzCA() {
+        let engine = TransmissionConfigurationEngine()
+        let band = makeBand(
+            id: "NR.n78",
+            rat: .nr,
+            duplex: .tdd,
+            frequencyRanges: [
+                FrequencyBandRange(
+                    direction: .uplinkDownlink,
+                    lowerMHz: 3_300,
+                    upperMHz: 3_800
+                )
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplinkDownlink, lower: 620_000, upper: 653_333)
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [100]
+        )
+
+        let modes = engine.spectrumModes(for: band)
+
+        XCTAssertEqual(modes.map(\.classLetter), ["A", "B", "C", "D"])
+        XCTAssertEqual(modes.map(\.configurationName), [
+            "n78A", "CA_n78B", "CA_n78C", "CA_n78D"
+        ])
+        XCTAssertEqual(modes.last?.aggregatedBandwidthMHz, 300)
+        XCTAssertEqual(modes.last?.componentCarrierCount, 3)
+    }
+
+    @MainActor
+    func testAppModelKeepsTXAndRXResourceBlocksIndependent() {
+        let suiteName = "ChannelEngineTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let model = AppModel(defaults: defaults)
+        model.selectBand("LTE.B41")
+        model.selectBandwidth(20)
+        model.setResourceBlocks(37, for: .uplink)
+        model.setResourceBlocks(83, for: .downlink)
+
+        XCTAssertEqual(model.resourceBlocks(for: .uplink), 37)
+        XCTAssertEqual(model.resourceBlocks(for: .downlink), 83)
+
+        guard let ca41F = model.availableSpectrumModes.last else {
+            return XCTFail("Expected CA_41F mode")
+        }
+        model.selectSpectrumMode(ca41F.id)
+
+        XCTAssertEqual(model.selectedBandwidthMHz, 20)
+        XCTAssertEqual(model.activeChannelBandwidthMHz, 100)
+        XCTAssertEqual(model.txResourceBlocks, 100)
+        XCTAssertEqual(model.rxResourceBlocks, 100)
+    }
+
     private func makeBand(
         id: String,
         rat: RadioAccessTechnology,
@@ -328,7 +662,8 @@ final class ChannelEngineTests: XCTestCase {
         frequencyRanges: [FrequencyBandRange],
         channelRanges: [ChannelRange],
         plan: ChannelPlan,
-        pairingOffsetMHz: Double? = nil
+        pairingOffsetMHz: Double? = nil,
+        bandwidthsMHz: [Double] = [10, 20]
     ) -> Band {
         Band(
             id: id,
@@ -339,7 +674,7 @@ final class ChannelEngineTests: XCTestCase {
             frequencyRanges: frequencyRanges,
             channelRanges: channelRanges,
             channelPlan: plan,
-            bandwidthsMHz: [10, 20],
+            bandwidthsMHz: bandwidthsMHz,
             reviewStatus: .draft,
             notes: nil,
             sources: [makeSource()],

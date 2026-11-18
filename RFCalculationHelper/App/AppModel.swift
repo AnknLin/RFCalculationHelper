@@ -30,6 +30,13 @@ final class AppModel {
     var uplinkQuery = ChannelQueryState()
     var downlinkQuery = ChannelQueryState()
     var sharedQuery = ChannelQueryState()
+    var selectedSpectrumModeID: String?
+    var selectedBandwidthMHz: Double?
+    var selectedSubcarrierSpacingKHz: Int?
+    var txResourceBlocks = 0
+    var rxResourceBlocks = 0
+    var selectedMCSTableKind: MCSTableKind = .nr64
+    var selectedMCSIndex = 0
     var specificationBandFilterID: String?
     var activeProtocolRead: ProtocolReadRequest?
 
@@ -46,6 +53,9 @@ final class AppModel {
 
     @ObservationIgnored
     private let channelEngine = ChannelEngine()
+
+    @ObservationIgnored
+    private let transmissionEngine = TransmissionConfigurationEngine()
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -97,6 +107,98 @@ final class AppModel {
         catalog.tests.filter { $0.rat == selectedRAT }
     }
 
+    var availableSubcarrierSpacings: [Int] {
+        guard let band = selectedBand,
+              let bandwidthMHz = selectedBandwidthMHz else {
+            return []
+        }
+        return transmissionEngine.subcarrierSpacings(
+            for: band,
+            bandwidthMHz: bandwidthMHz
+        )
+    }
+
+    var availableSpectrumModes: [SpectrumMode] {
+        guard let band = selectedBand else { return [] }
+        return transmissionEngine.spectrumModes(for: band)
+    }
+
+    var selectedSpectrumMode: SpectrumMode? {
+        if let selectedSpectrumModeID,
+           let selected = availableSpectrumModes.first(where: {
+               $0.id == selectedSpectrumModeID
+           }) {
+            return selected
+        }
+        return availableSpectrumModes.first
+    }
+
+    var activeChannelBandwidthMHz: Double? {
+        guard let mode = selectedSpectrumMode else {
+            return selectedBandwidthMHz
+        }
+        if mode.isSegmented {
+            return mode.aggregatedBandwidthMHz
+        }
+        return selectedBandwidthMHz
+    }
+
+    var availableMCSTables: [MCSTableKind] {
+        guard let band = selectedBand else { return [] }
+        return MCSTableKind.tables(for: band.rat)
+    }
+
+    var selectedModulation: ModulationScheme? {
+        selectedMCSTableKind.modulation(for: selectedMCSIndex)
+    }
+
+    var transmissionSummary: String {
+        [
+            selectedSpectrumMode.map(\.configurationName),
+            activeChannelBandwidthMHz.map {
+                selectedSpectrumMode?.isSegmented == true
+                    ? "\($0.formatted()) MHz 聚合"
+                    : "\($0.formatted()) MHz"
+            },
+            selectedBandwidthMHz.flatMap { bandwidth in
+                selectedSpectrumMode?.isSegmented == true
+                    ? "\(bandwidth.formatted()) MHz/CC"
+                    : nil
+            },
+            selectedSubcarrierSpacingKHz.map { "SCS \($0) kHz" },
+            maxResourceBlocks.map {
+                "TX \(txResourceBlocks)/\($0) RB · RX \(rxResourceBlocks)/\($0) RB"
+            },
+            selectedModulation.map {
+                "MCS \(selectedMCSIndex) · \($0.rawValue)"
+            }
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
+    }
+
+    var txResourceBlocksApplicable: Bool {
+        guard let band = selectedBand else { return false }
+        return band.directions.contains(.uplink) || band.duplexMode == .tdd
+    }
+
+    var rxResourceBlocksApplicable: Bool {
+        guard let band = selectedBand else { return false }
+        return band.directions.contains(.downlink) || band.duplexMode == .tdd
+    }
+
+    var maxResourceBlocks: Int? {
+        guard let band = selectedBand,
+              let bandwidthMHz = selectedBandwidthMHz else {
+            return nil
+        }
+        return transmissionEngine.maxResourceBlocks(
+            for: band,
+            bandwidthMHz: bandwidthMHz,
+            subcarrierSpacingKHz: selectedSubcarrierSpacingKHz
+        )
+    }
+
     func selectRAT(_ rat: RadioAccessTechnology) {
         guard rat != selectedRAT else { return }
         selectedRAT = rat
@@ -123,6 +225,106 @@ final class AppModel {
         selectedBandID = bandID
         selectedRAT = band.rat
         prepareQueries()
+    }
+
+    func selectBandwidth(_ bandwidthMHz: Double) {
+        guard let band = selectedBand,
+              band.bandwidthsMHz.contains(where: {
+                  abs($0 - bandwidthMHz) < 0.000_001
+              })
+        else {
+            return
+        }
+
+        selectedBandwidthMHz = bandwidthMHz
+        let spacings = availableSubcarrierSpacings
+        if band.rat == .nr {
+            if let current = selectedSubcarrierSpacingKHz,
+               spacings.contains(current) == false {
+                selectedSubcarrierSpacingKHz = spacings.first
+            } else if selectedSubcarrierSpacingKHz == nil {
+                selectedSubcarrierSpacingKHz = spacings.first
+            }
+        } else {
+            selectedSubcarrierSpacingKHz = nil
+        }
+        resetResourceBlockAllocations()
+        prepareQueries(configureTransmission: false)
+    }
+
+    func selectSubcarrierSpacing(_ spacingKHz: Int) {
+        guard availableSubcarrierSpacings.contains(spacingKHz) else { return }
+        selectedSubcarrierSpacingKHz = spacingKHz
+        resetResourceBlockAllocations()
+        prepareQueries(configureTransmission: false)
+    }
+
+    func selectSpectrumMode(_ modeID: String) {
+        guard let band = selectedBand,
+              let mode = availableSpectrumModes.first(where: { $0.id == modeID })
+        else {
+            return
+        }
+        selectedSpectrumModeID = modeID
+
+        if mode.isSegmented,
+           let aggregatedBandwidth = mode.aggregatedBandwidthMHz,
+           mode.componentCarrierCount > 0 {
+            let maximumComponentBandwidth = aggregatedBandwidth
+                / Double(mode.componentCarrierCount)
+            if let componentBandwidth = band.bandwidthsMHz
+                .filter({
+                    $0 <= maximumComponentBandwidth + 0.000_001
+                })
+                .max() {
+                selectedBandwidthMHz = componentBandwidth
+            }
+            updateSubcarrierSpacing(for: band)
+        }
+        resetResourceBlockAllocations()
+        prepareQueries(configureTransmission: false)
+    }
+
+    func resourceBlocks(for link: LinkDirection) -> Int {
+        link == .downlink ? rxResourceBlocks : txResourceBlocks
+    }
+
+    func setResourceBlocks(_ resourceBlocks: Int, for link: LinkDirection) {
+        guard let maxResourceBlocks else {
+            txResourceBlocks = 0
+            rxResourceBlocks = 0
+            return
+        }
+        let value = min(max(resourceBlocks, 1), maxResourceBlocks)
+        switch link {
+        case .uplink, .uplinkDownlink:
+            txResourceBlocks = value
+        case .downlink:
+            rxResourceBlocks = value
+        }
+    }
+
+    private func updateSubcarrierSpacing(for band: Band) {
+        guard band.rat == .nr else {
+            selectedSubcarrierSpacingKHz = nil
+            return
+        }
+        let spacings = availableSubcarrierSpacings
+        if let current = selectedSubcarrierSpacingKHz,
+           spacings.contains(current) {
+            return
+        }
+        selectedSubcarrierSpacingKHz = spacings.first
+    }
+
+    func selectMCSTable(_ table: MCSTableKind) {
+        guard availableMCSTables.contains(table) else { return }
+        selectedMCSTableKind = table
+        selectedMCSIndex = min(selectedMCSIndex, table.maxIndex)
+    }
+
+    func setMCSIndex(_ index: Int) {
+        selectedMCSIndex = min(max(index, 0), selectedMCSTableKind.maxIndex)
     }
 
     func queryState(for direction: LinkDirection) -> ChannelQueryState {
@@ -199,7 +401,9 @@ final class AppModel {
                 band: band,
                 mode: state.mode,
                 rawInput: state.input,
-                direction: effectiveDirection
+                direction: effectiveDirection,
+                bandwidthMHz: activeChannelBandwidthMHz,
+                allowsAggregatedBandwidth: selectedSpectrumMode?.isSegmented == true
             )
             mutateQueryState(for: direction) { state in
                 state.result = result
@@ -211,6 +415,24 @@ final class AppModel {
                 state.error = error.localizedDescription
             }
         }
+    }
+
+    func carrierWindow(for direction: LinkDirection) -> CarrierBandwidthWindow? {
+        guard let band = selectedBand,
+              let bandwidthMHz = activeChannelBandwidthMHz
+        else {
+            return nil
+        }
+
+        let effectiveDirection: LinkDirection = band.duplexMode == .tdd
+            ? .uplinkDownlink
+            : direction
+        return try? channelEngine.carrierWindow(
+            for: bandwidthMHz,
+            in: band,
+            direction: effectiveDirection,
+            allowsAggregatedBandwidth: selectedSpectrumMode?.isSegmented == true
+        )
     }
 
     func toggleFavoriteBand(_ bandID: String) {
@@ -284,12 +506,21 @@ final class AppModel {
         }
     }
 
-    private func prepareQueries() {
+    private func prepareQueries(configureTransmission: Bool = true) {
         guard let band = selectedBand else {
             uplinkQuery = ChannelQueryState()
             downlinkQuery = ChannelQueryState()
             sharedQuery = ChannelQueryState()
+            selectedBandwidthMHz = nil
+            selectedSubcarrierSpacingKHz = nil
+            selectedSpectrumModeID = nil
+            txResourceBlocks = 0
+            rxResourceBlocks = 0
             return
+        }
+
+        if configureTransmission {
+            configureTransmissionDefaults(for: band)
         }
 
         if band.duplexMode == .tdd {
@@ -309,6 +540,32 @@ final class AppModel {
                 runQuery(for: .downlink)
             }
         }
+    }
+
+    private func configureTransmissionDefaults(for band: Band) {
+        let bandwidth = band.bandwidthsMHz.sorted().first
+        selectedBandwidthMHz = bandwidth
+        selectedSpectrumModeID = transmissionEngine.spectrumModes(for: band).first?.id
+
+        if let bandwidth, band.rat == .nr {
+            selectedSubcarrierSpacingKHz = transmissionEngine.defaultSubcarrierSpacing(
+                for: band,
+                bandwidthMHz: bandwidth
+            )
+        } else {
+            selectedSubcarrierSpacingKHz = nil
+        }
+
+        resetResourceBlockAllocations()
+        let tables = MCSTableKind.tables(for: band.rat)
+        selectedMCSTableKind = tables.first ?? .nr64
+        selectedMCSIndex = 0
+    }
+
+    private func resetResourceBlockAllocations() {
+        let maximum = maxResourceBlocks ?? 0
+        txResourceBlocks = maximum
+        rxResourceBlocks = maximum
     }
 
     private func suggestedState(
@@ -333,9 +590,16 @@ final class AppModel {
             : direction
         switch mode {
         case .channel:
+            if let window = carrierWindow(for: effectiveDirection),
+               let middleChannel = window.middleChannel {
+                return String(middleChannel)
+            }
             guard let range = band.channelRange(for: effectiveDirection) else { return "" }
             return String(range.lower + (range.upper - range.lower) / 2)
         case .frequency:
+            if let window = carrierWindow(for: effectiveDirection) {
+                return String(format: "%.6f", window.centerFrequencyMHz)
+            }
             guard let range = band.frequencyRange(for: effectiveDirection) else { return "" }
             return String(format: "%.6f", (range.lowerMHz + range.upperMHz) / 2)
         }

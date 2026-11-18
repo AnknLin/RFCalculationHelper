@@ -43,7 +43,9 @@ struct ChannelEngine: Sendable {
         band: Band,
         mode: ChannelInputMode,
         rawInput: String,
-        direction: LinkDirection
+        direction: LinkDirection,
+        bandwidthMHz: Double? = nil,
+        allowsAggregatedBandwidth: Bool = false
     ) throws -> DirectionalChannelResult {
         let normalized = rawInput
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -56,6 +58,14 @@ struct ChannelEngine: Sendable {
         let effectiveDirection: LinkDirection = band.duplexMode == .tdd
             ? .uplinkDownlink
             : direction
+        let bandwidthWindow = try bandwidthMHz.map {
+            try carrierWindow(
+                for: $0,
+                in: band,
+                direction: effectiveDirection,
+                allowsAggregatedBandwidth: allowsAggregatedBandwidth
+            )
+        }
 
         switch mode {
         case .channel:
@@ -65,9 +75,16 @@ struct ChannelEngine: Sendable {
             guard let channel = Int64(normalized) else {
                 throw ChannelQueryError.invalidChannel
             }
-            guard let range = band.channelRange(for: effectiveDirection) else {
+            guard let baseRange = band.channelRange(for: effectiveDirection) else {
                 throw ChannelQueryError.unsupportedBand
             }
+            let lowerChannel = bandwidthWindow?.lowerChannel ?? baseRange.lower
+            let upperChannel = bandwidthWindow?.upperChannel ?? baseRange.upper
+            let range = ChannelRange(
+                direction: effectiveDirection,
+                lower: lowerChannel,
+                upper: upperChannel
+            )
             guard range.lower...range.upper ~= channel else {
                 throw ChannelQueryError.channelOutOfRange(
                     channel: channel,
@@ -85,7 +102,8 @@ struct ChannelEngine: Sendable {
                 direction: effectiveDirection,
                 channel: channel,
                 frequencyMHz: frequency,
-                comparedTo: frequency
+                comparedTo: frequency,
+                window: bandwidthWindow
             )
 
         case .frequency:
@@ -95,14 +113,16 @@ struct ChannelEngine: Sendable {
             guard frequency > 0 else {
                 throw ChannelQueryError.invalidFrequency
             }
-            guard let range = band.frequencyRange(for: effectiveDirection) else {
+            guard let baseRange = band.frequencyRange(for: effectiveDirection) else {
                 throw ChannelQueryError.unsupportedBand
             }
-            guard (range.lowerMHz - toleranceMHz)...(range.upperMHz + toleranceMHz) ~= frequency else {
+            let lowerMHz = bandwidthWindow?.frequencyLowerMHz ?? baseRange.lowerMHz
+            let upperMHz = bandwidthWindow?.frequencyUpperMHz ?? baseRange.upperMHz
+            guard (lowerMHz - toleranceMHz)...(upperMHz + toleranceMHz) ~= frequency else {
                 throw ChannelQueryError.frequencyOutOfRange(
                     frequency: frequency,
-                    lower: range.lowerMHz,
-                    upper: range.upperMHz
+                    lower: lowerMHz,
+                    upper: upperMHz
                 )
             }
 
@@ -112,7 +132,8 @@ struct ChannelEngine: Sendable {
                     direction: effectiveDirection,
                     channel: nil,
                     frequencyMHz: frequency,
-                    comparedTo: frequency
+                    comparedTo: frequency,
+                    window: bandwidthWindow
                 )
             }
 
@@ -131,9 +152,125 @@ struct ChannelEngine: Sendable {
                 direction: effectiveDirection,
                 channel: channel,
                 frequencyMHz: resolvedFrequency,
-                comparedTo: frequency
+                comparedTo: frequency,
+                window: bandwidthWindow
             )
         }
+    }
+
+    func carrierWindow(
+        for bandwidthMHz: Double,
+        in band: Band,
+        direction: LinkDirection,
+        allowsAggregatedBandwidth: Bool = false
+    ) throws -> CarrierBandwidthWindow {
+        guard bandwidthMHz.isFinite,
+              allowsAggregatedBandwidth
+                || band.bandwidthsMHz.contains(where: {
+                    abs($0 - bandwidthMHz) < 0.000_001
+                })
+        else {
+            throw ChannelQueryError.bandwidthNotSupported(
+                bandID: band.id,
+                bandwidthMHz: bandwidthMHz
+            )
+        }
+
+        let effectiveDirection: LinkDirection = band.duplexMode == .tdd
+            ? .uplinkDownlink
+            : direction
+        guard let range = band.frequencyRange(for: effectiveDirection) else {
+            throw ChannelQueryError.unsupportedBand
+        }
+
+        let halfBandwidth = bandwidthMHz / 2
+        let frequencyLowerMHz = range.lowerMHz + halfBandwidth
+        let frequencyUpperMHz = range.upperMHz - halfBandwidth
+        guard frequencyLowerMHz <= frequencyUpperMHz else {
+            throw ChannelQueryError.bandwidthCannotFit(
+                bandID: band.id,
+                bandwidthMHz: bandwidthMHz
+            )
+        }
+
+        guard band.channelPlan.kind != .frequencyOnly else {
+            return CarrierBandwidthWindow(
+                bandwidthMHz: bandwidthMHz,
+                frequencyLowerMHz: frequencyLowerMHz,
+                frequencyUpperMHz: frequencyUpperMHz,
+                lowerChannel: nil,
+                middleChannel: nil,
+                upperChannel: nil
+            )
+        }
+
+        guard let baseChannelRange = band.channelRange(for: effectiveDirection) else {
+            throw ChannelQueryError.unsupportedBand
+        }
+
+        var lowerChannel = try nearestChannel(
+            for: frequencyLowerMHz,
+            in: band,
+            direction: effectiveDirection
+        )
+        while lowerChannel < baseChannelRange.upper,
+              try frequencyMHz(
+                for: lowerChannel,
+                in: band,
+                direction: effectiveDirection
+              ) < frequencyLowerMHz - toleranceMHz {
+            lowerChannel += 1
+        }
+
+        var upperChannel = try nearestChannel(
+            for: frequencyUpperMHz,
+            in: band,
+            direction: effectiveDirection
+        )
+        while upperChannel > baseChannelRange.lower,
+              try frequencyMHz(
+                for: upperChannel,
+                in: band,
+                direction: effectiveDirection
+              ) > frequencyUpperMHz + toleranceMHz {
+            upperChannel -= 1
+        }
+
+        lowerChannel = max(lowerChannel, baseChannelRange.lower)
+        upperChannel = min(upperChannel, baseChannelRange.upper)
+        guard lowerChannel <= upperChannel else {
+            throw ChannelQueryError.bandwidthCannotFit(
+                bandID: band.id,
+                bandwidthMHz: bandwidthMHz
+            )
+        }
+
+        let lowerFrequency = try frequencyMHz(
+            for: lowerChannel,
+            in: band,
+            direction: effectiveDirection
+        )
+        let upperFrequency = try frequencyMHz(
+            for: upperChannel,
+            in: band,
+            direction: effectiveDirection
+        )
+        guard lowerFrequency <= frequencyUpperMHz + toleranceMHz,
+              upperFrequency >= frequencyLowerMHz - toleranceMHz else {
+            throw ChannelQueryError.bandwidthCannotFit(
+                bandID: band.id,
+                bandwidthMHz: bandwidthMHz
+            )
+        }
+
+        return CarrierBandwidthWindow(
+            bandwidthMHz: bandwidthMHz,
+            frequencyLowerMHz: lowerFrequency,
+            frequencyUpperMHz: upperFrequency,
+            lowerChannel: lowerChannel,
+            middleChannel: lowerChannel + (upperChannel - lowerChannel) / 2,
+            upperChannel: upperChannel
+        )
     }
 
     func calculate(
@@ -434,7 +571,8 @@ struct ChannelEngine: Sendable {
         direction: LinkDirection,
         channel: Int64?,
         frequencyMHz: Double,
-        comparedTo targetFrequency: Double
+        comparedTo targetFrequency: Double,
+        window: CarrierBandwidthWindow? = nil
     ) throws -> DirectionalChannelResult {
         guard let frequencyRange = band.frequencyRange(for: direction),
               frequencyRange.upperMHz > frequencyRange.lowerMHz
@@ -442,20 +580,32 @@ struct ChannelEngine: Sendable {
             throw ChannelQueryError.unsupportedBand
         }
 
-        let channelRange = band.channelRange(for: direction)
+        let channelRange: ChannelRange?
+        if let lowerChannel = window?.lowerChannel,
+           let upperChannel = window?.upperChannel {
+            channelRange = ChannelRange(
+                direction: direction,
+                lower: lowerChannel,
+                upper: upperChannel
+            )
+        } else {
+            channelRange = band.channelRange(for: direction)
+        }
         let middle = channelRange.map { $0.lower + ($0.upper - $0.lower) / 2 }
-        let fraction = (frequencyMHz - frequencyRange.lowerMHz)
-            / (frequencyRange.upperMHz - frequencyRange.lowerMHz)
+        let lowerFrequencyMHz = window?.frequencyLowerMHz ?? frequencyRange.lowerMHz
+        let upperFrequencyMHz = window?.frequencyUpperMHz ?? frequencyRange.upperMHz
+        let fraction = (frequencyMHz - lowerFrequencyMHz)
+            / (upperFrequencyMHz - lowerFrequencyMHz)
 
         return DirectionalChannelResult(
             direction: direction,
             channel: channel,
             frequencyMHz: frequencyMHz,
-            frequencyLowerMHz: frequencyRange.lowerMHz,
-            frequencyUpperMHz: frequencyRange.upperMHz,
-            lowerChannel: channelRange?.lower,
-            middleChannel: middle,
-            upperChannel: channelRange?.upper,
+            frequencyLowerMHz: lowerFrequencyMHz,
+            frequencyUpperMHz: upperFrequencyMHz,
+            lowerChannel: window?.lowerChannel ?? channelRange?.lower,
+            middleChannel: window?.middleChannel ?? middle,
+            upperChannel: window?.upperChannel ?? channelRange?.upper,
             rangeFraction: min(max(fraction, 0), 1),
             frequencyDifferenceMHz: abs(frequencyMHz - targetFrequency)
         )

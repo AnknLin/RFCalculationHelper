@@ -12,6 +12,7 @@ struct QueryView: View {
             ScrollView {
                 LazyVStack(spacing: 16) {
                     selectorCard
+                    TransmissionConfigurationCard(model: model)
                     querySection
                     complianceNote
                 }
@@ -97,25 +98,6 @@ struct QueryView: View {
                     )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("支持带宽")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.textSecondary)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(band.bandwidthsMHz, id: \.self) { bandwidth in
-                                Text("\(bandwidth.formatted()) MHz")
-                                    .font(.caption2.monospacedDigit().weight(.semibold))
-                                    .foregroundStyle(AppTheme.textPrimary)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 5)
-                                    .background(AppTheme.elevatedSurface)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
 
                 NavigationLink {
                     BandDetailView(model: model, band: band)
@@ -214,13 +196,25 @@ struct QueryView: View {
 
                 Spacer()
 
-                Text(state.mode == .channel ? "信道输入" : "频率输入")
+                Text(queryModeBadge(state.mode))
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(accent)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(direction == .uplink ? AppTheme.uplinkSoft : AppTheme.accentSoft)
                     .clipShape(Capsule())
+            }
+
+            if model.transmissionSummary.isEmpty == false {
+                Label(model.transmissionSummary, systemImage: "slider.horizontal.3")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(AppTheme.elevatedSurface)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
 
             HStack(spacing: 6) {
@@ -403,6 +397,9 @@ struct QueryView: View {
     }
 
     private func channelPlaceholder(for direction: LinkDirection) -> String {
+        if let range = model.carrierWindow(for: direction)?.channelRangeText {
+            return range
+        }
         guard let range = model.selectedBand?.channelRange(for: direction) else {
             return "输入信道号"
         }
@@ -418,6 +415,14 @@ struct QueryView: View {
         let effectiveDirection: LinkDirection = band.duplexMode == .tdd
             ? .uplinkDownlink
             : direction
+        if let window = model.carrierWindow(for: direction) {
+            switch mode {
+            case .channel:
+                return "\(window.bandwidthMHz.formatted()) MHz 中心信道 \(window.channelRangeText)"
+            case .frequency:
+                return "\(window.bandwidthMHz.formatted()) MHz 中心频率 \(window.frequencyRangeText)"
+            }
+        }
         switch mode {
         case .channel:
             guard let range = band.channelRange(for: effectiveDirection) else {
@@ -468,6 +473,7 @@ struct QueryView: View {
         let channel = result.channel.map(String.init) ?? "动态"
         UIPasteboard.general.string = [
             "\(bandName) · \(directionTitle(direction))",
+            "条件：\(model.transmissionSummary)",
             "信道：\(channel)",
             "频率：\(ChannelFormatting.frequency(result.frequencyMHz))"
         ].joined(separator: "\n")
@@ -478,6 +484,15 @@ struct QueryView: View {
                 copiedDirection = nil
             }
         }
+    }
+
+    private func queryModeBadge(_ mode: ChannelInputMode) -> String {
+        let input = mode == .channel ? "信道输入" : "频率输入"
+        guard let bandwidth = model.activeChannelBandwidthMHz else { return input }
+        let bandwidthTitle = model.selectedSpectrumMode?.isSegmented == true
+            ? "\(bandwidth.formatted()) MHz 聚合"
+            : "\(bandwidth.formatted()) MHz"
+        return "\(bandwidthTitle) · \(input)"
     }
 }
 

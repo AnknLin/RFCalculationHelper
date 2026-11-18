@@ -485,6 +485,8 @@ enum ChannelQueryError: LocalizedError, Equatable {
     case invalidChannel
     case invalidFrequency
     case unsupportedBand
+    case bandwidthNotSupported(bandID: String, bandwidthMHz: Double)
+    case bandwidthCannotFit(bandID: String, bandwidthMHz: Double)
     case channelOutOfRange(channel: Int64, lower: Int64, upper: Int64)
     case frequencyOutOfRange(frequency: Double, lower: Double, upper: Double)
     case missingChannelPlan
@@ -500,6 +502,10 @@ enum ChannelQueryError: LocalizedError, Equatable {
             "频率格式不正确，请使用 MHz，例如 3500.5"
         case .unsupportedBand:
             "当前频段缺少计算规则"
+        case let .bandwidthNotSupported(bandID, bandwidthMHz):
+            "\(bandID) 不支持 \(bandwidthMHz.formatted()) MHz 信道带宽"
+        case let .bandwidthCannotFit(bandID, bandwidthMHz):
+            "\(bandID) 内无法放置完整的 \(bandwidthMHz.formatted()) MHz 信道"
         case let .channelOutOfRange(channel, lower, upper):
             "信道 \(channel) 超出范围 \(lower)–\(upper)"
         case let .frequencyOutOfRange(frequency, lower, upper):
