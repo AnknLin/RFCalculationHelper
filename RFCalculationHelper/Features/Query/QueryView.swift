@@ -21,7 +21,7 @@ struct QueryView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .signalBackground()
-            .navigationTitle("频率换算")
+            .navigationTitle("蜂窝频率")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 if let band = model.selectedBand {

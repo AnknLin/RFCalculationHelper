@@ -14,6 +14,7 @@ struct ProtocolReference: Codable, Hashable, Identifiable, Sendable {
     let fileNameHint: String
     let generations: [RadioAccessTechnology]
     let scope: String
+    let family: String?
 }
 
 struct ProtocolDocument: Codable, Hashable, Identifiable, Sendable {
@@ -302,6 +303,14 @@ final class ProtocolLibraryStore {
             .compactMap { pdf.page(at: $0)?.string }
             .joined(separator: "\n")
 
+        if let ieee = detectIEEEStandard(in: text) {
+            return (
+                specification: ieee.specification,
+                version: ieee.year,
+                release: "IEEE"
+            )
+        }
+
         let specification = firstMatch(
             in: text,
             pattern: #"(?i)\bTS\s*(\d{2}\.\d{3}(?:-\d+)?)\b"#
@@ -316,6 +325,32 @@ final class ProtocolLibraryStore {
             .map(String.init)
 
         return (specification, version, release)
+    }
+
+    nonisolated static func detectIEEEStandard(
+        in text: String
+    ) -> (specification: String, year: String)? {
+        let pattern = #"(?i)\bIEEE\s+(?:Std\s+)?802\.11(be|ax|ac|ay|ad|n|g|b|a)?\s*[-–—]\s*(\d{4})\b"#
+        guard let expression = try? NSRegularExpression(pattern: pattern) else {
+            return nil
+        }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        guard let match = expression.firstMatch(in: text, range: range),
+              match.numberOfRanges > 2,
+              let yearRange = Range(match.range(at: 2), in: text)
+        else {
+            return nil
+        }
+
+        let suffix: String
+        if match.range(at: 1).location != NSNotFound,
+           let suffixRange = Range(match.range(at: 1), in: text) {
+            suffix = String(text[suffixRange]).lowercased()
+        } else {
+            suffix = ""
+        }
+        let year = String(text[yearRange])
+        return ("IEEE 802.11\(suffix)-\(year)", year)
     }
 
     private nonisolated static func firstMatch(in text: String, pattern: String) -> String? {

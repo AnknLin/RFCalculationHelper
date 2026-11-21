@@ -108,6 +108,18 @@ final class CatalogValidationTests: XCTestCase {
             XCTAssertFalse(reference.release.isEmpty)
             XCTAssertNotNil(URL(string: reference.downloadURL))
         }
+        XCTAssertTrue(
+            references.contains {
+                $0.specification == "IEEE 802.11be-2024"
+                    && $0.family == "Wi-Fi"
+            }
+        )
+        XCTAssertTrue(
+            references.contains {
+                $0.specification == "IEEE 802.11ax-2021"
+                    && $0.family == "Wi-Fi"
+            }
+        )
     }
 
     func testReferenceSensitivityContainsBandSpecificProfiles() throws {

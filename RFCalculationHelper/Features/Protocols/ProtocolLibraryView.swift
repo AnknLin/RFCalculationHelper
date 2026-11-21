@@ -18,7 +18,7 @@ struct ProtocolLibraryView: View {
                     EmptyStateView(
                         icon: "doc.badge.plus",
                         title: "还没有本地协议",
-                        message: "从“文件”App 导入你有权使用的 3GPP PDF。文件只复制到本机，不会上传。"
+                        message: "从“文件”App 导入你有权使用的 3GPP 或 IEEE 802.11 PDF。文件只复制到本机，不会上传。"
                     )
                     .appCard()
                 } else {
@@ -83,7 +83,7 @@ struct ProtocolLibraryView: View {
                     Text("本地协议库")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(AppTheme.textPrimary)
-                    Text("导入 PDF 后会自动识别 TS 编号、版本与 Release，并映射到内置规范索引。")
+                    Text("导入 PDF 后会自动识别 3GPP TS 或 IEEE 802.11 版本，并映射到内置规范索引。")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
@@ -119,7 +119,7 @@ struct ProtocolLibraryView: View {
                 .font(.caption)
                 .foregroundStyle(AppTheme.textSecondary)
 
-            Text("3GPP 官网的规范存档可能是 Word 压缩包；本阅读器定位使用 PDF。官方正文因版权限制不随 App 再分发。")
+            Text("3GPP 存档可能需要先转换 PDF；IEEE 802.11 正文也需由你自行获取。官方正文因版权限制不随 App 再分发。")
                 .font(.caption2)
                 .foregroundStyle(AppTheme.warning)
                 .padding(10)
@@ -174,7 +174,7 @@ struct ProtocolLibraryView: View {
                         .font(.caption)
                         .foregroundStyle(AppTheme.textSecondary)
                         .lineLimit(2)
-                    Text("V\(reference.version) · Release \(reference.release) · \(reference.publishedAt)")
+                    Text(referenceSubtitle(reference))
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(AppTheme.accent)
                 }
@@ -322,6 +322,13 @@ struct ProtocolLibraryView: View {
         return [specification, document.version, document.release]
             .filter { $0.isEmpty == false }
             .joined(separator: " · ")
+    }
+
+    private func referenceSubtitle(_ reference: ProtocolReference) -> String {
+        if reference.family == "Wi-Fi" {
+            return "IEEE \(reference.version) · \(reference.publishedAt)"
+        }
+        return "V\(reference.version) · Release \(reference.release) · \(reference.publishedAt)"
     }
 }
 

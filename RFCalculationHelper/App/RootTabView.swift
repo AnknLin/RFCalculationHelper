@@ -8,7 +8,13 @@ struct RootTabView: View {
             QueryView(model: model)
                 .tag(AppTab.query)
                 .tabItem {
-                    Label("查询", systemImage: "scope")
+                    Label("蜂窝", systemImage: "antenna.radiowaves.left.and.right")
+                }
+
+            WiFiView(model: model)
+                .tag(AppTab.wifi)
+                .tabItem {
+                    Label("Wi‑Fi", systemImage: "wifi")
                 }
 
             SpecificationListView(model: model)

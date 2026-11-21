@@ -28,7 +28,7 @@ struct ProtocolMetadataEditorView: View {
             Form {
                 Section("文档信息") {
                     TextField("显示名称", text: $displayName)
-                    TextField("规范号，例如 3GPP TS 38.101-1", text: $specification)
+                    TextField("例如 3GPP TS 38.101-1 或 IEEE 802.11ax-2021", text: $specification)
                         .textInputAutocapitalization(.characters)
                     TextField("版本", text: $version)
                     TextField("Release", text: $release)

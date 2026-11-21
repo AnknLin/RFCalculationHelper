@@ -3,6 +3,7 @@ import Observation
 
 enum AppTab: Hashable {
     case query
+    case wifi
     case specifications
     case library
 }
