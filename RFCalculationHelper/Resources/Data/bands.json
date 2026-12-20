@@ -4987,6 +4987,955 @@
     "pairingOffsetMHz": null
   },
   {
+    "id": "NR.NTN.n256",
+    "rat": "NR_NTN",
+    "displayName": "n256",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 256"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1980,
+        "upperMHz": 2010
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2170,
+        "upperMHz": 2200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 396000,
+        "upper": 402000
+      },
+      {
+        "direction": "downlink",
+        "lower": 434000,
+        "upper": 440000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n256.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n256",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": 190
+  },
+  {
+    "id": "NR.NTN.n255",
+    "rat": "NR_NTN",
+    "displayName": "n255",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 255"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1626.5,
+        "upperMHz": 1660.5
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1525,
+        "upperMHz": 1559
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 325300,
+        "upper": 332100
+      },
+      {
+        "direction": "downlink",
+        "lower": 305000,
+        "upper": 311800
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n255.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n255",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": -101.5
+  },
+  {
+    "id": "NR.NTN.n254",
+    "rat": "NR_NTN",
+    "displayName": "n254",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 254"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1610,
+        "upperMHz": 1626.5
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2483.5,
+        "upperMHz": 2500
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 322000,
+        "upper": 325300
+      },
+      {
+        "direction": "downlink",
+        "lower": 496700,
+        "upper": 500000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n254.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n254",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": 873.5
+  },
+  {
+    "id": "NR.NTN.n253",
+    "rat": "NR_NTN",
+    "displayName": "n253",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 253"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1668,
+        "upperMHz": 1675
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1518,
+        "upperMHz": 1525
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 333600,
+        "upper": 335000
+      },
+      {
+        "direction": "downlink",
+        "lower": 303600,
+        "upper": 305000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n253.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n253",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": -150
+  },
+  {
+    "id": "NR.NTN.n252",
+    "rat": "NR_NTN",
+    "displayName": "n252",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 252"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 2000,
+        "upperMHz": 2020
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2180,
+        "upperMHz": 2200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 400000,
+        "upper": 404000
+      },
+      {
+        "direction": "downlink",
+        "lower": 436000,
+        "upper": 440000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n252.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n252",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": 180
+  },
+  {
+    "id": "NR.NTN.n251",
+    "rat": "NR_NTN",
+    "displayName": "n251",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 251"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1626.5,
+        "upperMHz": 1660.5
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1518,
+        "upperMHz": 1559
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 325300,
+        "upper": 332100
+      },
+      {
+        "direction": "downlink",
+        "lower": 303600,
+        "upper": 311800
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n251.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n251",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": -108.5
+  },
+  {
+    "id": "NR.NTN.n250",
+    "rat": "NR_NTN",
+    "displayName": "n250",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 250"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1668,
+        "upperMHz": 1675
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1518,
+        "upperMHz": 1559
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 333600,
+        "upper": 335000
+      },
+      {
+        "direction": "downlink",
+        "lower": 303600,
+        "upper": 311800
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      3,
+      5,
+      10,
+      15,
+      20
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。 上行仅支持 3/5 MHz；10/15/20 MHz 仅用于下行（TS 38.101-5 Table 5.3.5-1 NOTE 3）。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n250.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n250",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": -150
+  },
+  {
+    "id": "NR.NTN.n248",
+    "rat": "NR_NTN",
+    "displayName": "n248",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 248"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 14000,
+        "upperMHz": 14500
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 10700,
+        "upperMHz": 12750
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 1333334,
+        "upper": 1366666
+      },
+      {
+        "direction": "downlink",
+        "lower": 1113334,
+        "upper": 1250000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      10,
+      15,
+      20,
+      25,
+      35,
+      50,
+      70,
+      100
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。 上下行中心频率间隔为 1255–3795 MHz 可变，不自动推导单一配对信道。Region 2 下行限于 10.7–12.7 GHz；美国 Mobile VSAT 下行限于 10.7–12.2 GHz。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n248.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n248",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n247",
+    "rat": "NR_NTN",
+    "displayName": "n247",
+    "aliases": [
+      "NR NTN",
+      "FR1-NTN",
+      "Band 247"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 13750,
+        "upperMHz": 14000
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 10700,
+        "upperMHz": 12750
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 1316667,
+        "upper": 1333333
+      },
+      {
+        "direction": "downlink",
+        "lower": 1113334,
+        "upper": 1250000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      10,
+      15,
+      20,
+      25,
+      35,
+      50,
+      70,
+      100
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR1）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-1，带宽与 SCS 组合按 Table 5.3.5-1。 上下行中心频率间隔为 1005–3295 MHz 可变，不自动推导单一配对信道。Region 2 下行限于 10.7–12.7 GHz；美国 Mobile VSAT 下行限于 10.7–12.2 GHz。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n247.38-101-5.5-2-2-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.2 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.2-1 / 5.4.2.3-1 / 5.4.4-1",
+        "anchorText": "n247",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n512",
+    "rat": "NR_NTN",
+    "displayName": "n512",
+    "aliases": [
+      "NR NTN",
+      "FR2-NTN",
+      "Band 512"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 27500,
+        "upperMHz": 30000
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 17300,
+        "upperMHz": 20200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 2070833,
+        "upper": 2112499
+      },
+      {
+        "direction": "downlink",
+        "lower": 1553336,
+        "upper": 1746664
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      50,
+      100,
+      200,
+      400
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR2）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-3，带宽与 SCS 组合按 Table 5.3.5-2。 规范未给单一默认上下行间隔，不自动推导配对信道。适用于采用 CEPT ECC Decision(05)01 / (13)01 的国家或地区；Region 2 与美国下行另有频段限制。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n512.38-101-5.5-2-3-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.3 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.3-1 / 5.4.2.3-3 / 5.4.4-2",
+        "anchorText": "n512",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n511",
+    "rat": "NR_NTN",
+    "displayName": "n511",
+    "aliases": [
+      "NR NTN",
+      "FR2-NTN",
+      "Band 511"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 28350,
+        "upperMHz": 30000
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 17300,
+        "upperMHz": 20200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 2084999,
+        "upper": 2112499
+      },
+      {
+        "direction": "downlink",
+        "lower": 1553336,
+        "upper": 1746664
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      50,
+      100,
+      200,
+      400
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR2）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-3，带宽与 SCS 组合按 Table 5.3.5-2。 规范未给单一默认上下行间隔，不自动推导配对信道。适用于参考 FCC 47 CFR Part 25 的国家或地区。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n511.38-101-5.5-2-3-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.3 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.3-1 / 5.4.2.3-3 / 5.4.4-2",
+        "anchorText": "n511",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n510",
+    "rat": "NR_NTN",
+    "displayName": "n510",
+    "aliases": [
+      "NR NTN",
+      "FR2-NTN",
+      "Band 510"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 27500,
+        "upperMHz": 28350
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 17300,
+        "upperMHz": 20200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 2070833,
+        "upper": 2084999
+      },
+      {
+        "direction": "downlink",
+        "lower": 1553336,
+        "upper": 1746664
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      50,
+      100,
+      200,
+      400
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR2）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-3，带宽与 SCS 组合按 Table 5.3.5-2。 规范未给单一默认上下行间隔，不自动推导配对信道。适用于美国 FCC 47 CFR Part 25 地球站操作；当前 FCC 规则未纳入该频段的 ESIM。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n510.38-101-5.5-2-3-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.3 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.3-1 / 5.4.2.3-3 / 5.4.4-2",
+        "anchorText": "n510",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n509",
+    "rat": "NR_NTN",
+    "displayName": "n509",
+    "aliases": [
+      "NR NTN",
+      "FR2-NTN",
+      "Band 509"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 14000,
+        "upperMHz": 14500
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 10700,
+        "upperMHz": 12750
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 1333336,
+        "upper": 1366664
+      },
+      {
+        "direction": "downlink",
+        "lower": 1113336,
+        "upper": 1250000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      50,
+      100,
+      200,
+      400
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR2）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-3，带宽与 SCS 组合按 Table 5.3.5-2。 上下行中心频率间隔为 1300–3750 MHz 可变，不自动推导单一配对信道。Region 2 下行限于 10.7–12.7 GHz，美国 Mobile VSAT 下行限于 10.7–12.2 GHz。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n509.38-101-5.5-2-3-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.3 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.3-1 / 5.4.2.3-3 / 5.4.4-2",
+        "anchorText": "n509",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
+    "id": "NR.NTN.n508",
+    "rat": "NR_NTN",
+    "displayName": "n508",
+    "aliases": [
+      "NR NTN",
+      "FR2-NTN",
+      "Band 508"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 13750,
+        "upperMHz": 14000
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 10700,
+        "upperMHz": 12750
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 1316672,
+        "upper": 1333328
+      },
+      {
+        "direction": "downlink",
+        "lower": 1113336,
+        "upper": 1250000
+      }
+    ],
+    "channelPlan": {
+      "kind": "nrGlobal",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      50,
+      100,
+      200,
+      400
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NR NTN（FR2）；NR-ARFCN 步进按 TS 38.101-5 Table 5.4.2.3-3，带宽与 SCS 组合按 Table 5.3.5-2。 上下行中心频率间隔为 1050–3250 MHz 可变，不自动推导单一配对信道。400 MHz 仅用于下行；Region 2 与美国 Mobile VSAT 另有下行限制。",
+    "sources": [
+      {
+        "id": "src.nr-ntn-n508.38-101-5.5-2-3-5-4-2-3-5-4-4",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "5.2.3 / 5.4.2.3 / 5.4.4",
+        "table": "5.2.3-1 / 5.4.2.3-3 / 5.4.4-2",
+        "anchorText": "n508",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
+  },
+  {
     "id": "LTE.B1",
     "rat": "LTE",
     "displayName": "B1",
@@ -9168,6 +10117,380 @@
       }
     ],
     "pairingOffsetMHz": 20.0
+  },
+  {
+    "id": "NB-IoT.NTN.B256",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B256",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 256",
+      "HD-FDD"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1980,
+        "upperMHz": 2010
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2170,
+        "upperMHz": 2200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 261844,
+        "upper": 262143
+      },
+      {
+        "direction": "downlink",
+        "lower": 229076,
+        "upper": 229375
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道，规范定义为 HD-FDD；EARFCN 还含网络配置的 M_DL/M_UL 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b256.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 256",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": 190
+  },
+  {
+    "id": "NB-IoT.NTN.B255",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B255",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 255",
+      "HD-FDD"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1626.5,
+        "upperMHz": 1660.5
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1525,
+        "upperMHz": 1559
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 261504,
+        "upper": 261843
+      },
+      {
+        "direction": "downlink",
+        "lower": 228736,
+        "upper": 229075
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道，规范定义为 HD-FDD；EARFCN 还含网络配置的 M_DL/M_UL 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b255.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 255",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": -101.5
+  },
+  {
+    "id": "NB-IoT.NTN.B254",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B254",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 254",
+      "HD-FDD"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1610,
+        "upperMHz": 1626.5
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2483.5,
+        "upperMHz": 2500
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 261339,
+        "upper": 261503
+      },
+      {
+        "direction": "downlink",
+        "lower": 228571,
+        "upper": 228735
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道，规范定义为 HD-FDD；EARFCN 还含网络配置的 M_DL/M_UL 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b254.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 254",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": 873.5
+  },
+  {
+    "id": "NB-IoT.NTN.B253",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B253",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 253",
+      "HD-FDD"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 1668,
+        "upperMHz": 1675
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 1518,
+        "upperMHz": 1525
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 261269,
+        "upper": 261338
+      },
+      {
+        "direction": "downlink",
+        "lower": 228501,
+        "upper": 228570
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道，规范定义为 HD-FDD；EARFCN 还含网络配置的 M_DL/M_UL 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b253.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 253",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": -150
+  },
+  {
+    "id": "NB-IoT.NTN.B252",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B252",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 252",
+      "HD-FDD"
+    ],
+    "duplexMode": "fdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplink",
+        "lowerMHz": 2000,
+        "upperMHz": 2020
+      },
+      {
+        "direction": "downlink",
+        "lowerMHz": 2180,
+        "upperMHz": 2200
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplink",
+        "lower": 261069,
+        "upper": 261268
+      },
+      {
+        "direction": "downlink",
+        "lower": 228301,
+        "upper": 228500
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道，规范定义为 HD-FDD；EARFCN 还含网络配置的 M_DL/M_UL 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b252.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 252",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": 180
+  },
+  {
+    "id": "NB-IoT.NTN.B249",
+    "rat": "NB_IOT_NTN",
+    "displayName": "B249",
+    "aliases": [
+      "NB-IoT NTN",
+      "E-UTRA Band 249",
+      "TDD"
+    ],
+    "duplexMode": "tdd",
+    "frequencyRanges": [
+      {
+        "direction": "uplinkDownlink",
+        "lowerMHz": 1616,
+        "upperMHz": 1626.5
+      }
+    ],
+    "channelRanges": [
+      {
+        "direction": "uplinkDownlink",
+        "lower": 196607,
+        "upper": 196711
+      }
+    ],
+    "channelPlan": {
+      "kind": "frequencyOnly",
+      "uplinkOffset": null,
+      "downlinkOffset": null,
+      "referenceChannel": null,
+      "rasterMHz": null,
+      "uplinkReferenceMHz": null,
+      "downlinkReferenceMHz": null
+    },
+    "bandwidthsMHz": [
+      0.2
+    ],
+    "reviewStatus": "reviewed",
+    "notes": "NB-IoT NTN（Cat NB1/NB2），200 kHz 信道；Band 249 为 NB-IoT 专用 TDD 频段。EARFCN 还含网络配置的 M 偏移（5 kHz 步进），因此本页保留信道范围但仅提供频率查询。",
+    "sources": [
+      {
+        "id": "src.nb-iot-ntn-b249.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Band 249",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "pairingOffsetMHz": null
   },
   {
     "id": "UTRA.FDD.I",

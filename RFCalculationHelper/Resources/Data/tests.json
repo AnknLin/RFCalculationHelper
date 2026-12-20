@@ -10068,6 +10068,1475 @@
     "profiles": []
   },
   {
+    "id": "NR.NTN.TX.MAX_POWER",
+    "rat": "NR_NTN",
+    "category": "transmitter",
+    "title": "最大输出功率",
+    "summary": "验证 UE 在目标功率等级、带宽和分配条件下的最大输出功率。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.power.1",
+        "name": "默认功率等级",
+        "value": "Power Class 3"
+      },
+      {
+        "id": "NR.NTN.power.2",
+        "name": "测试信道",
+        "value": "低 / 中 / 高"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.power.r1",
+        "metric": "标称最大功率",
+        "comparison": "按频段/功率等级表",
+        "value": null,
+        "unit": "dBm",
+        "note": "必须按目标频段、功率等级、带宽和容差例外逐项核对。",
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-tx-max-power-0.38-101-5.6-2-1",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "6.2.1",
+        "table": null,
+        "anchorText": "Maximum output power",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.TX.FREQUENCY_ERROR",
+    "rat": "NR_NTN",
+    "category": "transmitter",
+    "title": "频率误差",
+    "summary": "验证 UE 调制载波相对参考频率的长期频率误差。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.freq.1",
+        "name": "观测区间",
+        "value": "≥1 ms 累积测量"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.freq.r1",
+        "metric": "频率误差",
+        "comparison": "≤",
+        "value": 0.1,
+        "unit": "ppm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-tx-frequency-error-0.38-101-5.6-4-1",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "6.4.1",
+        "table": null,
+        "anchorText": "Frequency error",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.TX.MODULATION",
+    "rat": "NR_NTN",
+    "category": "transmitter",
+    "title": "发射调制质量",
+    "summary": "记录 EVM、载波泄漏和调制相关误差；门限随调制阶数或码域配置变化。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.mod.1",
+        "name": "调制",
+        "value": "按测试配置"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.mod.r1",
+        "metric": "EVM / 矢量幅度",
+        "comparison": "按调制表",
+        "value": null,
+        "unit": null,
+        "note": "QPSK、16QAM、64QAM、256QAM 等不可合并为单一门限。",
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-tx-modulation-0.38-101-5.6-4-2-6-5-2",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "6.4.2 / 6.5.2",
+        "table": null,
+        "anchorText": "Modulation quality",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.TX.SPECTRUM",
+    "rat": "NR_NTN",
+    "category": "transmitter",
+    "title": "发射频谱与 ACLR",
+    "summary": "验证占用带宽、频谱发射模板、邻道泄漏比和杂散发射。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.spec.1",
+        "name": "信道带宽",
+        "value": "按频段支持范围"
+      },
+      {
+        "id": "NR.NTN.spec.2",
+        "name": "频谱配置",
+        "value": "低 / 中 / 高信道"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.spec.r1",
+        "metric": "发射频谱",
+        "comparison": "按带宽/频段表",
+        "value": null,
+        "unit": null,
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-tx-spectrum-0.38-101-5.6-5-2-6-5-3",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "6.5.2 / 6.5.3",
+        "table": null,
+        "anchorText": "ACLR",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.RX.REFSENS",
+    "rat": "NR_NTN",
+    "category": "receiver",
+    "title": "参考灵敏度",
+    "summary": "在指定参考测量信道下验证最低接收功率和吞吐量。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.ref.1",
+        "name": "天线端口",
+        "value": "2Rx 为基线；4/6/8Rx 另加偏置"
+      },
+      {
+        "id": "NR.NTN.ref.2",
+        "name": "吞吐量",
+        "value": "≥ 95% 最大吞吐量"
+      },
+      {
+        "id": "NR.NTN.ref.3",
+        "name": "信道带宽",
+        "value": "按频段支持范围"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.ref.r1",
+        "metric": "REFSENS",
+        "comparison": "按频段/带宽表",
+        "value": null,
+        "unit": "dBm",
+        "note": "使用规范中的 REFSENS 表和频段特例；不能跨频段复用单一数值。",
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-rx-refsens-0.38-101-5.7-3",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "7.3",
+        "table": null,
+        "anchorText": "Reference sensitivity",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": [
+      {
+        "id": "NR.NTN.n256.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n256"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n256.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n256.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n256_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -99.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.3,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -94.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_15_20",
+            "metric": "REFSENS · 20 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -93.3,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n256.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n256"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n256.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n256.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n256_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -96.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_30_20",
+            "metric": "REFSENS · 20 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -93.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n256.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n256"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n256.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n256.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n256_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.9,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n256_refsens_60_20",
+            "metric": "REFSENS · 20 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -93.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n255.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n255"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n255.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n255.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n255_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -100.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -95.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_15_20",
+            "metric": "REFSENS · 20 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -93.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n255.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n255"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n255.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n255.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n255_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -97.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -95.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_30_20",
+            "metric": "REFSENS · 20 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n255.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n255"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n255.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n255.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n255_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -95.4,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n255_refsens_60_20",
+            "metric": "REFSENS · 20 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.2,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n254.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n254"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n254.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n254.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n254_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n254_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -99.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n254_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.3,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n254_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -94.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n254.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n254"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n254.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n254.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n254_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -96.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n254_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n254.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n254"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n254.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n254.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n254_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n254_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.9,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n253.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n253"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n253.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n253.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n253_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n253_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -100.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n252.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n252"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n252.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n252.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n252_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -99.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.3,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -94.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_15_20",
+            "metric": "REFSENS · 20 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -93.3,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n252.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n252"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n252.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n252.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n252_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -96.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.6,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_30_20",
+            "metric": "REFSENS · 20 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -93.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n252.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n252"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n252.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n252.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n252_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.9,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n252_refsens_60_20",
+            "metric": "REFSENS · 20 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -93.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n251.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n251"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n251.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n251.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n251_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -100.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -95.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_15_20",
+            "metric": "REFSENS · 20 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -93.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n251.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n251"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n251.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n251.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n251_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -97.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -95.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_30_20",
+            "metric": "REFSENS · 20 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n251.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n251"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n251.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n251.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n251_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -95.4,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n251_refsens_60_20",
+            "metric": "REFSENS · 20 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.2,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n250.refsens.15",
+        "applicableBandIDs": [
+          "NR.NTN.n250"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n250.refsens.15.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n250.refsens.15.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n250_refsens_15_3",
+            "metric": "REFSENS · 3 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -101.7,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_15_5",
+            "metric": "REFSENS · 5 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -100.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_15_10",
+            "metric": "REFSENS · 10 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -96.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_15_15",
+            "metric": "REFSENS · 15 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -95.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_15_20",
+            "metric": "REFSENS · 20 MHz · SCS 15 kHz",
+            "comparison": "=",
+            "value": -93.8,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n250.refsens.30",
+        "applicableBandIDs": [
+          "NR.NTN.n250"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n250.refsens.30.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n250.refsens.30.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n250_refsens_30_10",
+            "metric": "REFSENS · 10 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -97.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_30_15",
+            "metric": "REFSENS · 15 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -95.1,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_30_20",
+            "metric": "REFSENS · 20 MHz · SCS 30 kHz",
+            "comparison": "=",
+            "value": -94.0,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      },
+      {
+        "id": "NR.NTN.n250.refsens.60",
+        "applicableBandIDs": [
+          "NR.NTN.n250"
+        ],
+        "conditions": [
+          {
+            "id": "NR.NTN.n250.refsens.60.antenna",
+            "name": "接收天线基线",
+            "value": "2Rx"
+          },
+          {
+            "id": "NR.NTN.n250.refsens.60.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NR_NTN_n250_refsens_60_10",
+            "metric": "REFSENS · 10 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -97.5,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_60_15",
+            "metric": "REFSENS · 15 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -95.4,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          },
+          {
+            "id": "NR_NTN_n250_refsens_60_20",
+            "metric": "REFSENS · 20 MHz · SCS 60 kHz",
+            "comparison": "=",
+            "value": -94.2,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 38.101-5 Table 7.3.2-1；4/6/8Rx 偏置、Tx-Rx 分离与区域例外需继续叠加。"
+      }
+    ]
+  },
+  {
+    "id": "NR.NTN.RX.SELECTIVITY",
+    "rat": "NR_NTN",
+    "category": "receiver",
+    "title": "邻道选择性",
+    "summary": "验证存在邻道干扰时的接收机选择性和吞吐量。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.acs.1",
+        "name": "信道带宽",
+        "value": "按频段支持范围"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.acs.r1",
+        "metric": "ACS",
+        "comparison": "按带宽表",
+        "value": null,
+        "unit": "dB",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-rx-selectivity-0.38-101-5.7-5",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "7.5",
+        "table": null,
+        "anchorText": "Adjacent channel selectivity",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.RX.BLOCKING",
+    "rat": "NR_NTN",
+    "category": "receiver",
+    "title": "阻塞与杂散响应",
+    "summary": "验证带内、带外、窄带阻塞以及接收机杂散响应。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.block.1",
+        "name": "干扰源",
+        "value": "CW / 调制干扰"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.block.r1",
+        "metric": "阻塞门限",
+        "comparison": "按频段表",
+        "value": null,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-rx-blocking-0.38-101-5.7-6-7-7",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "7.6 / 7.7",
+        "table": null,
+        "anchorText": "Blocking characteristics",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NR.NTN.RX.INTERMOD",
+    "rat": "NR_NTN",
+    "category": "receiver",
+    "title": "接收互调",
+    "summary": "验证双音干扰下互调产物对接收性能的影响。",
+    "applicableBandIDs": [
+      "NR.NTN.n256",
+      "NR.NTN.n255",
+      "NR.NTN.n254",
+      "NR.NTN.n253",
+      "NR.NTN.n252",
+      "NR.NTN.n251",
+      "NR.NTN.n250",
+      "NR.NTN.n248",
+      "NR.NTN.n247",
+      "NR.NTN.n512",
+      "NR.NTN.n511",
+      "NR.NTN.n510",
+      "NR.NTN.n509",
+      "NR.NTN.n508"
+    ],
+    "conditions": [
+      {
+        "id": "NR.NTN.imd.1",
+        "name": "干扰",
+        "value": "两个 CW 干扰源"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NR.NTN.imd.r1",
+        "metric": "互调",
+        "comparison": "按频段表",
+        "value": null,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nr-ntn-rx-intermod-0.38-101-5.7-8",
+        "specification": "3GPP TS 38.101-5",
+        "version": "20.1.0",
+        "release": "20",
+        "clause": "7.8",
+        "table": null,
+        "anchorText": "Intermodulation characteristics",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
     "id": "LTE.COMMON.TX.MAX_POWER",
     "rat": "LTE",
     "category": "transmitter",
@@ -13646,6 +15115,527 @@
     ],
     "reviewStatus": "reviewed",
     "updatedAt": "2026-11-15",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.TX.MAX_POWER",
+    "rat": "NB_IOT_NTN",
+    "category": "transmitter",
+    "title": "NB-IoT 最大输出功率",
+    "summary": "验证 Cat NB1/NB2 在卫星链路功率等级、预补偿与波形配置下的最大输出功率。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.power.1",
+        "name": "UE 类别",
+        "value": "Category NB1 / NB2"
+      },
+      {
+        "id": "NB-IOT.NTN.power.2",
+        "name": "波形 / 资源",
+        "value": "3.75 kHz 或 15 kHz，按网络配置"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.power.r1",
+        "metric": "标称最大功率",
+        "comparison": "按功率等级与网络信令",
+        "value": null,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-tx-max-power-0.36-102.6-2b-1",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "6.2B.1",
+        "table": null,
+        "anchorText": "UE maximum output power for category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.TX.FREQUENCY_ERROR",
+    "rat": "NB_IOT_NTN",
+    "category": "transmitter",
+    "title": "NB-IoT 频率误差",
+    "summary": "验证收到频偏预补偿信息后的 UL 载波频率误差；不把不同预补偿条件合并为单一数值。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.freq.1",
+        "name": "预补偿",
+        "value": "按 GNSS / 网络提供信息"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.freq.r1",
+        "metric": "频率误差",
+        "comparison": "按规范条件",
+        "value": null,
+        "unit": "ppm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-tx-frequency-error-0.36-102.6-4b-1",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "6.4B.1",
+        "table": null,
+        "anchorText": "Frequency error for UE category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.TX.MODULATION",
+    "rat": "NB_IOT_NTN",
+    "category": "transmitter",
+    "title": "NB-IoT 发射调制质量",
+    "summary": "验证 NB-IoT 单音/多音上行配置的 EVM、载波泄漏与调制质量。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.mod.1",
+        "name": "上行配置",
+        "value": "单音 / 多音按目标版本与网络配置"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.mod.r1",
+        "metric": "调制质量",
+        "comparison": "按子载波配置表",
+        "value": null,
+        "unit": null,
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-tx-modulation-0.36-102.6-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "6.4B.2",
+        "table": null,
+        "anchorText": "Transmit modulation quality for Category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.TX.SPECTRUM",
+    "rat": "NB_IOT_NTN",
+    "category": "transmitter",
+    "title": "NB-IoT 输出射频频谱",
+    "summary": "验证占用带宽、频谱发射模板、ACLR、杂散发射及网络信令附加要求。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.spec.1",
+        "name": "信道带宽",
+        "value": "200 kHz"
+      },
+      {
+        "id": "NB-IOT.NTN.spec.2",
+        "name": "网络信令",
+        "value": "按 NS_02N 等附加要求"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.spec.r1",
+        "metric": "频谱与杂散",
+        "comparison": "按频段 / 网络信令表",
+        "value": null,
+        "unit": null,
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-tx-spectrum-0.36-102.6-5b-2-6-5b-3-6-5b-4",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "6.5B.2 / 6.5B.3 / 6.5B.4",
+        "table": null,
+        "anchorText": "Output RF spectrum emissions",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.RX.REFSENS",
+    "rat": "NB_IOT_NTN",
+    "category": "receiver",
+    "title": "NB-IoT 参考灵敏度",
+    "summary": "按单天线端口与指定 REFSENS 接收功率验证 Cat NB1/NB2 吞吐量。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.ref.1",
+        "name": "天线端口",
+        "value": "单天线端口"
+      },
+      {
+        "id": "NB-IOT.NTN.ref.2",
+        "name": "信道带宽",
+        "value": "200 kHz"
+      },
+      {
+        "id": "NB-IOT.NTN.ref.3",
+        "name": "吞吐量",
+        "value": "≥95% 最大吞吐量"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.ref.r1",
+        "metric": "REFSENS",
+        "comparison": "=",
+        "value": -108.2,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-rx-refsens-0.36-102.7-3b",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "7.3B",
+        "table": "7.3B-1 / 7.3B-2",
+        "anchorText": "Reference sensitivity for UE category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": [
+      {
+        "id": "NB-IoT.NTN.refsens",
+        "applicableBandIDs": [
+          "NB-IoT.NTN.B256",
+          "NB-IoT.NTN.B255",
+          "NB-IoT.NTN.B254",
+          "NB-IoT.NTN.B253",
+          "NB-IoT.NTN.B252",
+          "NB-IoT.NTN.B249"
+        ],
+        "conditions": [
+          {
+            "id": "NB-IoT.NTN.refsens.antenna",
+            "name": "接收天线基线",
+            "value": "单天线端口"
+          },
+          {
+            "id": "NB-IoT.NTN.refsens.bandwidth",
+            "name": "信道带宽",
+            "value": "200 kHz"
+          },
+          {
+            "id": "NB-IoT.NTN.refsens.throughput",
+            "name": "吞吐量条件",
+            "value": "≥95% 最大吞吐量"
+          }
+        ],
+        "requirements": [
+          {
+            "id": "NB-IoT.NTN.refsens.r1",
+            "metric": "REFSENS",
+            "comparison": "=",
+            "value": -108.2,
+            "unit": "dBm",
+            "note": null,
+            "displayValue": null
+          }
+        ],
+        "note": "数值来自 TS 36.102 Table 7.3B-1（按 5.2B 适用范围）；预补偿、Tx-Rx 分离和网络配置需继续按 7.3B 复核。"
+      }
+    ]
+  },
+  {
+    "id": "NB-IOT.NTN.RX.SELECTIVITY",
+    "rat": "NB_IOT_NTN",
+    "category": "receiver",
+    "title": "NB-IoT 邻道选择性",
+    "summary": "验证相邻信道干扰下的 Cat NB1/NB2 接收性能。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.acs.1",
+        "name": "信道带宽",
+        "value": "200 kHz"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.acs.r1",
+        "metric": "ACS",
+        "comparison": "按规范表",
+        "value": null,
+        "unit": "dB",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-rx-selectivity-0.36-102.7-5b",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "7.5B",
+        "table": null,
+        "anchorText": "Adjacent Channel Selectivity for category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.RX.BLOCKING",
+    "rat": "NB_IOT_NTN",
+    "category": "receiver",
+    "title": "NB-IoT 阻塞与杂散响应",
+    "summary": "验证带内、带外、窄带阻塞以及接收机杂散响应。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.block.1",
+        "name": "干扰源",
+        "value": "CW / 调制干扰"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.block.r1",
+        "metric": "阻塞门限",
+        "comparison": "按频段与干扰条件表",
+        "value": null,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-rx-blocking-0.36-102.7-6b-7-7b",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "7.6B / 7.7B",
+        "table": null,
+        "anchorText": "Blocking characteristics for category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.RX.INTERMOD",
+    "rat": "NB_IOT_NTN",
+    "category": "receiver",
+    "title": "NB-IoT 接收互调",
+    "summary": "验证双音干扰下互调产物对 Cat NB1/NB2 接收性能的影响。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.imd.1",
+        "name": "干扰",
+        "value": "两个 CW 干扰源"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.imd.r1",
+        "metric": "互调",
+        "comparison": "按频段表",
+        "value": null,
+        "unit": "dBm",
+        "note": null,
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-rx-intermod-0.36-102.7-8b",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "7.8B",
+        "table": null,
+        "anchorText": "Intermodulation characteristics for category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
+    "profiles": []
+  },
+  {
+    "id": "NB-IOT.NTN.BAND.CHANNEL",
+    "rat": "NB_IOT_NTN",
+    "category": "other",
+    "title": "NTN 频段与 EARFCN 映射",
+    "summary": "核对 NB-IoT NTN 的 200 kHz 信道、100 kHz 基准栅格以及 M_DL/M_UL 偏移范围。",
+    "applicableBandIDs": [
+      "NB-IoT.NTN.B256",
+      "NB-IoT.NTN.B255",
+      "NB-IoT.NTN.B254",
+      "NB-IoT.NTN.B253",
+      "NB-IoT.NTN.B252",
+      "NB-IoT.NTN.B249"
+    ],
+    "conditions": [
+      {
+        "id": "NB-IOT.NTN.band.1",
+        "name": "频段",
+        "value": "B249、B252–B256"
+      },
+      {
+        "id": "NB-IOT.NTN.band.2",
+        "name": "双工",
+        "value": "HD-FDD；Band 249 为 TDD"
+      },
+      {
+        "id": "NB-IOT.NTN.band.3",
+        "name": "信道偏移",
+        "value": "M_DL ∈ {-10…9}，M_UL ∈ {-10…9}"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "NB-IOT.NTN.band.r1",
+        "metric": "载波频率",
+        "comparison": "按 EARFCN 与 M 偏移公式",
+        "value": null,
+        "unit": null,
+        "note": "公式包含 5 kHz 偏移；本 App 不擅自假设网络 M 值。",
+        "displayValue": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "src.test-nb-iot-ntn-band-channel-0.36-102.5-2b-5-4a-2-5-4b-2",
+        "specification": "3GPP TS 36.102",
+        "version": "20.0.0",
+        "release": "20",
+        "clause": "5.2B / 5.4A.2 / 5.4B.2",
+        "table": "5.2-1 / 5.4A.2-1",
+        "anchorText": "Category NB1 and NB2",
+        "pageIndexHint": null,
+        "checkedAt": "2026-12-20",
+        "sourceURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip"
+      }
+    ],
+    "reviewStatus": "reviewed",
+    "updatedAt": "2026-12-20",
     "profiles": []
   },
   {

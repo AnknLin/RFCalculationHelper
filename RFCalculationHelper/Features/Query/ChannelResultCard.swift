@@ -54,6 +54,7 @@ enum ChannelResultSelection: Equatable {
 struct ChannelResultCard: View {
     let result: DirectionalChannelResult
     let inputMode: ChannelInputMode
+    let windowContextTitle: String?
     let onSelectChannel: (Int64) -> Void
     let onSelectFrequency: (Double) -> Void
 
@@ -145,6 +146,13 @@ struct ChannelResultCard: View {
                 .foregroundStyle(AppTheme.warning)
             }
 
+            if result.lowerChannel != nil, let windowContextTitle {
+                Text("低 / 中 / 高：\(windowContextTitle)")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(AppTheme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             HStack(spacing: 8) {
                 if let lowerChannel = result.lowerChannel,
                    let middleChannel = result.middleChannel,
@@ -156,7 +164,7 @@ struct ChannelResultCard: View {
                     HStack(spacing: 8) {
                         Image(systemName: "slider.horizontal.below.square.filled.and.square")
                             .foregroundStyle(accent)
-                        Text("动态信道频段：拖动下方频率游标查看")
+                        Text("频率模式：拖动下方频率游标查看")
                             .font(.caption)
                             .foregroundStyle(AppTheme.textSecondary)
                     }
@@ -190,12 +198,15 @@ struct ChannelResultCard: View {
 
     private var interactionHint: String {
         if result.lowerChannel != nil {
+            if windowContextTitle != nil {
+                return "低、中、高只对应当前带宽可用中心，完整频段范围见上方。"
+            }
             if inputMode == .frequency {
                 return "拖动游标或选择低 / 中 / 高时，会继续按频率显示和输入。"
             }
             return "拖动游标按信道步进；低、中、高按钮可直接跳到边界和中心。"
         }
-        return "动态 ARFCN 频段会按频率拖动，实际信道号由网络配置决定。"
+        return "频率模式会按频率拖动，实际信道号由网络配置决定。"
     }
 
     private var directionIcon: String {

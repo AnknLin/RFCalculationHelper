@@ -27,7 +27,7 @@ struct TransmissionConfigurationCard: View {
                     spectrumModeSection(band)
                     bandwidthSection(band)
 
-                    if band.rat == .nr {
+                    if band.rat.usesNRSubcarrierSpacing {
                         subcarrierSpacingSection
                     }
 
@@ -423,6 +423,9 @@ struct TransmissionConfigurationCard: View {
 
             ForEach(carrierDirections(for: band), id: \.id) { direction in
                 if let window = model.carrierWindow(for: direction) {
+                    let fullChannelRange = band.channelRange(for: direction)
+                    let fullFrequencyRange = band.frequencyRange(for: direction)
+
                     HStack(alignment: .top, spacing: 11) {
                         Text(directionTitle(direction))
                             .font(.caption.weight(.bold))
@@ -430,12 +433,29 @@ struct TransmissionConfigurationCard: View {
                             .frame(width: 44, alignment: .leading)
 
                         VStack(alignment: .leading, spacing: 4) {
-                            if band.hasChannelPlan {
-                                Text("信道 \(window.channelRangeText)")
+                            if let fullChannelRange {
+                                Text("完整信道 \(ChannelFormatting.channelRange(fullChannelRange))")
                                     .font(.subheadline.monospacedDigit().weight(.bold))
                                     .foregroundStyle(AppTheme.textPrimary)
                             }
-                            Text(window.frequencyRangeText)
+
+                            if let fullFrequencyRange {
+                                Text("完整频率 \(ChannelFormatting.frequencyRange(fullFrequencyRange))")
+                                    .font(
+                                        fullChannelRange == nil
+                                            ? .subheadline.monospacedDigit().weight(.bold)
+                                            : .caption2.monospacedDigit()
+                                    )
+                                    .foregroundStyle(AppTheme.textSecondary)
+                            }
+
+                            if band.hasChannelPlan {
+                                Text("\(activeBandwidthLabel) 可用中心 \(window.channelRangeText)")
+                                    .font(.caption.monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(AppTheme.accent)
+                            }
+
+                            Text("\(activeBandwidthLabel) 中心频率 \(window.frequencyRangeText)")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(AppTheme.textSecondary)
                         }
@@ -481,37 +501,61 @@ struct TransmissionConfigurationCard: View {
     private var carrierWindowTitle: String {
         let bandwidth = model.activeChannelBandwidthMHz?.formatted() ?? "所选"
         if model.selectedSpectrumMode?.isSegmented == true {
-            return "\(bandwidth) MHz 聚合中心信道"
+            return "完整频段与 \(bandwidth) MHz 聚合中心窗口"
         }
-        return "\(bandwidth) MHz 中心信道"
+        return "完整频段与 \(bandwidth) MHz 中心窗口"
     }
 
     private var carrierWindowDetail: String {
         guard let mode = model.selectedSpectrumMode else {
-            return "整段带宽完整落在频段内"
+            return "完整频段范围单独保留；中心窗口按带宽收缩"
         }
         if mode.isSegmented {
-            return "\(mode.configurationName) · \(mode.componentCarrierCount) CC · 整段聚合带宽"
+            return "\(mode.configurationName) · \(mode.componentCarrierCount) CC；低 / 中 / 高取聚合可用中心"
         }
-        return "整段带宽完整落在频段内"
+        return "低 / 中 / 高取当前带宽可用中心，不是完整频段边界"
+    }
+
+    private var activeBandwidthLabel: String {
+        let bandwidth = model.activeChannelBandwidthMHz?.formatted() ?? "所选"
+        if model.selectedSpectrumMode?.isSegmented == true {
+            return "\(bandwidth) MHz 聚合带宽"
+        }
+        return "\(bandwidth) MHz"
     }
 
     private func disclosureTitle(_ band: Band) -> String {
         if let mode = model.selectedSpectrumMode, mode.isSegmented {
             return "\(mode.source)；中心窗口按最大聚合带宽计算。"
         }
-        return band.rat == .nr
-            ? "RB 取 TS 38.101-1 表 5.3.2-1；带宽/SCS 的逐频段支持见 5.3.5-1。"
-            : "RB 取 TS 36.101 表 5.6-1；中心信道仍需结合网络配置复核。"
+        switch band.rat {
+        case .nr:
+            return "RB 取 TS 38.101-1 表 5.3.2-1；带宽/SCS 的逐频段支持见 5.3.5-1。"
+        case .nrNTN:
+            return "RB 取 TS 38.101-5 表 5.3.2-1；NTN 带宽/SCS 组合见 5.3.5-1 与 5.3.5-2。"
+        case .nbIoTNTN:
+            return "200 kHz 信道见 TS 36.102 5.3B；NB-IoT 不套用 LTE RB 与 MCS 表。"
+        case .lte:
+            return "RB 取 TS 36.101 表 5.6-1；中心信道仍需结合网络配置复核。"
+        case .utra, .geran:
+            return "该制式不套用 LTE/NR 的 RB 表；中心频率按带宽窗口估算。"
+        }
     }
 
     private func disclosureDetail(_ band: Band) -> String {
         if model.selectedSpectrumMode?.isSegmented == true {
-            return band.rat == .nr
+            return band.rat.usesNRSubcarrierSpacing
                 ? "具体 CC 带宽组合、连续间隔、SSB、DC/CA 例外按 BCS 与 UE 能力复核。"
                 : "具体分量载波组合与聚合信道边缘按 Bandwidth Combination Set 复核。"
         }
-        return "中心范围是名义信道带宽可完整落入频段的理论窗口；NR-ARFCN 频段栅格、SSB、DC/CA 例外尚未叠加。"
+        switch band.rat {
+        case .nbIoTNTN:
+            return "NB-IoT EARFCN 还含网络配置偏移 M（5 kHz 步进）；本页按 200 kHz 中心窗口与频率范围查询。"
+        case .nrNTN:
+            return "低 / 中 / 高按所选带宽扣除两侧半带宽；NR-ARFCN 步进、FR2 不对称带宽与区域注记需结合 TS 38.101-5 复核。"
+        case .nr, .lte, .utra, .geran:
+            return "低 / 中 / 高与中心范围按所选带宽扣除两侧半带宽；NR-ARFCN 频段栅格、SSB、DC/CA 例外尚未叠加。"
+        }
     }
 
     private func sectionLabel(_ title: String, detail: String) -> some View {

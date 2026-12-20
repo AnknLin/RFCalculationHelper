@@ -581,8 +581,10 @@ struct ChannelEngine: Sendable {
         }
 
         let channelRange: ChannelRange?
-        if let lowerChannel = window?.lowerChannel,
-           let upperChannel = window?.upperChannel {
+        if band.channelPlan.kind == .frequencyOnly {
+            channelRange = nil
+        } else if let lowerChannel = window?.lowerChannel,
+                  let upperChannel = window?.upperChannel {
             channelRange = ChannelRange(
                 direction: direction,
                 lower: lowerChannel,
@@ -638,6 +640,24 @@ enum ChannelFormatting {
             return "\(trimDecimal(frequencyMHz / 1_000, digits: 6)) GHz"
         }
         return "\(trimDecimal(frequencyMHz, digits: 3)) MHz"
+    }
+
+    static func channelRange(_ range: ChannelRange) -> String {
+        "\(range.lower)–\(range.upper)"
+    }
+
+    static func frequencyRange(_ range: FrequencyBandRange) -> String {
+        frequencyRange(lowerMHz: range.lowerMHz, upperMHz: range.upperMHz)
+    }
+
+    static func frequencyRange(lowerMHz: Double, upperMHz: Double) -> String {
+        if lowerMHz >= 1_000, upperMHz >= 1_000 {
+            return "\(trimDecimal(lowerMHz / 1_000, digits: 6))–\(trimDecimal(upperMHz / 1_000, digits: 6)) GHz"
+        }
+        if lowerMHz < 1_000, upperMHz < 1_000 {
+            return "\(trimDecimal(lowerMHz, digits: 3))–\(trimDecimal(upperMHz, digits: 3)) MHz"
+        }
+        return "\(frequency(lowerMHz))–\(frequency(upperMHz))"
     }
 
     static func compactRange(_ band: Band) -> String {

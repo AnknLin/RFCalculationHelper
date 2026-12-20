@@ -91,7 +91,10 @@ final class AppModel {
         catalog.bands
             .filter {
                 $0.rat == selectedRAT
-                    && (selectedRAT != .nr || selectedNRBandGroup.includes($0))
+                    && (
+                        selectedRAT.supportsNRBandFilter == false
+                            || selectedNRBandGroup.includes($0)
+                    )
             }
             .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
     }
@@ -150,7 +153,10 @@ final class AppModel {
     }
 
     var selectedModulation: ModulationScheme? {
-        selectedMCSTableKind.modulation(for: selectedMCSIndex)
+        guard availableMCSTables.contains(selectedMCSTableKind) else {
+            return nil
+        }
+        return selectedMCSTableKind.modulation(for: selectedMCSIndex)
     }
 
     var transmissionSummary: String {
@@ -209,7 +215,9 @@ final class AppModel {
     }
 
     func selectNRBandGroup(_ group: NRBandGroup) {
-        guard selectedRAT == .nr, group != selectedNRBandGroup else {
+        guard selectedRAT.supportsNRBandFilter,
+              group != selectedNRBandGroup
+        else {
             return
         }
         selectedNRBandGroup = group
@@ -239,7 +247,7 @@ final class AppModel {
 
         selectedBandwidthMHz = bandwidthMHz
         let spacings = availableSubcarrierSpacings
-        if band.rat == .nr {
+        if band.rat.usesNRSubcarrierSpacing {
             if let current = selectedSubcarrierSpacingKHz,
                spacings.contains(current) == false {
                 selectedSubcarrierSpacingKHz = spacings.first
@@ -306,7 +314,7 @@ final class AppModel {
     }
 
     private func updateSubcarrierSpacing(for band: Band) {
-        guard band.rat == .nr else {
+        guard band.rat.usesNRSubcarrierSpacing else {
             selectedSubcarrierSpacingKHz = nil
             return
         }
@@ -548,7 +556,7 @@ final class AppModel {
         selectedBandwidthMHz = bandwidth
         selectedSpectrumModeID = transmissionEngine.spectrumModes(for: band).first?.id
 
-        if let bandwidth, band.rat == .nr {
+        if let bandwidth, band.rat.usesNRSubcarrierSpacing {
             selectedSubcarrierSpacingKHz = transmissionEngine.defaultSubcarrierSpacing(
                 for: band,
                 bandwidthMHz: bandwidth

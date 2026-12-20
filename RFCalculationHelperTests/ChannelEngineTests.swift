@@ -34,6 +34,76 @@ final class ChannelEngineTests: XCTestCase {
         XCTAssertEqual(result.rows[1].frequencyMHz, 3_509.76, accuracy: 0.000_001)
     }
 
+    func testNRNTNChannelConversionPairsSatelliteCarriers() throws {
+        let band = makeBand(
+            id: "NR.NTN.n256",
+            rat: .nrNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 1_980, upperMHz: 2_010),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 2_170, upperMHz: 2_200),
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplink, lower: 396_000, upper: 402_000),
+                ChannelRange(direction: .downlink, lower: 434_000, upper: 440_000),
+            ],
+            plan: ChannelPlan(kind: .nrGlobal),
+            pairingOffsetMHz: 190
+        )
+
+        let result = try engine.calculate(
+            band: band,
+            mode: .channel,
+            rawInput: "396000",
+            inputDirection: .uplink
+        )
+
+        XCTAssertEqual(result.rows[0].frequencyMHz, 1_980, accuracy: 0.000_001)
+        XCTAssertEqual(result.rows[1].channel, 434_000)
+        XCTAssertEqual(result.rows[1].frequencyMHz, 2_170, accuracy: 0.000_001)
+    }
+
+    func testNBIoTNTNUsesFrequencyOnlyToAvoidUnspecifiedOffset() throws {
+        let band = makeBand(
+            id: "NB-IoT.NTN.B256",
+            rat: .nbIoTNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 1_980, upperMHz: 2_010),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 2_170, upperMHz: 2_200),
+            ],
+            channelRanges: [
+                ChannelRange(direction: .uplink, lower: 261_844, upper: 262_143),
+                ChannelRange(direction: .downlink, lower: 229_076, upper: 229_375),
+            ],
+            plan: ChannelPlan(kind: .frequencyOnly),
+            pairingOffsetMHz: 190,
+            bandwidthsMHz: [0.2]
+        )
+
+        let result = try engine.calculate(
+            band: band,
+            mode: .frequency,
+            rawInput: "1980.025",
+            inputDirection: .uplink
+        )
+
+        XCTAssertNil(result.rows[0].channel)
+        XCTAssertNil(result.rows[0].lowerChannel)
+        XCTAssertNil(result.rows[1].lowerChannel)
+        XCTAssertEqual(result.rows[0].frequencyMHz, 1_980.025, accuracy: 0.000_001)
+        XCTAssertNil(result.rows[1].channel)
+        XCTAssertEqual(result.rows[1].frequencyMHz, 2_170.025, accuracy: 0.000_001)
+        XCTAssertThrowsError(
+            try engine.calculate(
+                band: band,
+                mode: .channel,
+                rawInput: "261844",
+                inputDirection: .uplink
+            )
+        )
+    }
+
     func testLTEFDDPairsUplinkAndDownlinkChannels() throws {
         let band = makeBand(
             id: "LTE.B3",
@@ -350,6 +420,12 @@ final class ChannelEngineTests: XCTestCase {
             in: band,
             direction: .uplinkDownlink
         )
+        let fullChannelRange = try XCTUnwrap(
+            band.channelRange(for: .uplinkDownlink)
+        )
+        let fullFrequencyRange = try XCTUnwrap(
+            band.frequencyRange(for: .uplinkDownlink)
+        )
 
         XCTAssertEqual(narrow.frequencyLowerMHz, 3_305.01, accuracy: 0.000_001)
         XCTAssertEqual(narrow.frequencyUpperMHz, 3_795, accuracy: 0.000_001)
@@ -361,6 +437,10 @@ final class ChannelEngineTests: XCTestCase {
         XCTAssertEqual(wide.upperChannel, 650_000)
         XCTAssertGreaterThan(wide.lowerChannel ?? 0, narrow.lowerChannel ?? 0)
         XCTAssertLessThan(wide.upperChannel ?? 0, narrow.upperChannel ?? 0)
+        XCTAssertEqual(ChannelFormatting.channelRange(fullChannelRange), "620000–653333")
+        XCTAssertEqual(narrow.channelRangeText, "620334–653000")
+        XCTAssertNotEqual(narrow.upperChannel, fullChannelRange.upper)
+        XCTAssertEqual(ChannelFormatting.frequencyRange(fullFrequencyRange), "3.3–3.8 GHz")
     }
 
     func testNR100MHzQueryRejectsChannelOutsideFullCarrierWindow() {
@@ -625,6 +705,119 @@ final class ChannelEngineTests: XCTestCase {
         ])
         XCTAssertEqual(modes.last?.aggregatedBandwidthMHz, 300)
         XCTAssertEqual(modes.last?.componentCarrierCount, 3)
+    }
+
+    func testNTNTransmissionRulesUsePerBandSCSAndBandwidthTables() {
+        let engine = TransmissionConfigurationEngine()
+        let nrNTN = makeBand(
+            id: "NR.NTN.n256",
+            rat: .nrNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 1_980, upperMHz: 2_010),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 2_170, upperMHz: 2_200),
+            ],
+            channelRanges: [],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [3, 5, 10, 15, 20]
+        )
+        let n247 = makeBand(
+            id: "NR.NTN.n247",
+            rat: .nrNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 13_750, upperMHz: 14_000),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 10_700, upperMHz: 12_750),
+            ],
+            channelRanges: [],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [10, 15, 20, 25, 35, 50, 70, 100]
+        )
+        let n508 = makeBand(
+            id: "NR.NTN.n508",
+            rat: .nrNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 13_750, upperMHz: 14_000),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 10_700, upperMHz: 12_750),
+            ],
+            channelRanges: [],
+            plan: ChannelPlan(kind: .nrGlobal),
+            bandwidthsMHz: [50, 100, 200, 400]
+        )
+
+        XCTAssertEqual(engine.subcarrierSpacings(for: nrNTN, bandwidthMHz: 5), [15])
+        XCTAssertEqual(engine.subcarrierSpacings(for: nrNTN, bandwidthMHz: 20), [15, 30, 60])
+        XCTAssertEqual(engine.subcarrierSpacings(for: n247, bandwidthMHz: 15), [15])
+        XCTAssertEqual(engine.subcarrierSpacings(for: n247, bandwidthMHz: 20), [30])
+        XCTAssertEqual(engine.subcarrierSpacings(for: n508, bandwidthMHz: 100), [120])
+        XCTAssertEqual(engine.spectrumModes(for: nrNTN).map(\.id), ["NR.NTN.n256.single"])
+        XCTAssertEqual(
+            engine.maxResourceBlocks(
+                for: nrNTN,
+                bandwidthMHz: 20,
+                subcarrierSpacingKHz: 30
+            ),
+            51
+        )
+    }
+
+    func testNBIoTNTNTransmissionRulesDoNotBorrowLTETables() {
+        let engine = TransmissionConfigurationEngine()
+        let band = makeBand(
+            id: "NB-IoT.NTN.B256",
+            rat: .nbIoTNTN,
+            duplex: .fdd,
+            frequencyRanges: [
+                FrequencyBandRange(direction: .uplink, lowerMHz: 1_980, upperMHz: 2_010),
+                FrequencyBandRange(direction: .downlink, lowerMHz: 2_170, upperMHz: 2_200),
+            ],
+            channelRanges: [],
+            plan: ChannelPlan(kind: .frequencyOnly),
+            bandwidthsMHz: [0.2]
+        )
+
+        XCTAssertEqual(engine.subcarrierSpacings(for: band, bandwidthMHz: 0.2), [])
+        XCTAssertEqual(
+            engine.maxResourceBlocks(
+                for: band,
+                bandwidthMHz: 0.2,
+                subcarrierSpacingKHz: nil
+            ),
+            1
+        )
+        XCTAssertEqual(engine.spectrumModes(for: band).count, 1)
+        XCTAssertEqual(engine.spectrumModes(for: band).first?.configurationName, "NB-IoT 200 kHz")
+        XCTAssertTrue(MCSTableKind.tables(for: .nbIoTNTN).isEmpty)
+    }
+
+    @MainActor
+    func testAppModelExposesNRTNNAndNBIoTNTNBandGroups() {
+        let suiteName = "ChannelEngineTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let model = AppModel(defaults: defaults)
+        model.selectRAT(.nrNTN)
+        XCTAssertEqual(model.bandsForSelectedRAT.count, 14)
+        XCTAssertEqual(model.testsForSelectedRAT.count, 8)
+        model.selectNRBandGroup(.sub6)
+        XCTAssertEqual(model.bandsForSelectedRAT.count, 9)
+        model.selectNRBandGroup(.mmWave)
+        XCTAssertEqual(
+            Set(model.bandsForSelectedRAT.map(\.displayName)),
+            Set(["n508", "n509", "n510", "n511", "n512"])
+        )
+
+        model.selectRAT(.nbIoTNTN)
+        XCTAssertEqual(model.bandsForSelectedRAT.count, 6)
+        XCTAssertEqual(model.testsForSelectedRAT.count, 9)
+        model.selectBand("NB-IoT.NTN.B249")
+        XCTAssertEqual(model.queryState(for: .uplinkDownlink).mode, .frequency)
+        XCTAssertEqual(model.selectedBand?.duplexMode, .tdd)
+        XCTAssertFalse(model.transmissionSummary.contains("MCS"))
     }
 
     @MainActor

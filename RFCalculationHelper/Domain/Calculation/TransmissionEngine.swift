@@ -123,11 +123,11 @@ enum MCSTableKind: String, CaseIterable, Identifiable, Sendable {
 
     static func tables(for rat: RadioAccessTechnology) -> [MCSTableKind] {
         switch rat {
-        case .nr:
+        case .nr, .nrNTN:
             [.nr64, .nr256]
         case .lte:
             [.lte64, .lte256]
-        case .utra, .geran:
+        case .nbIoTNTN, .utra, .geran:
             []
         }
     }
@@ -191,7 +191,10 @@ struct CarrierBandwidthWindow: Hashable, Sendable {
     }
 
     var frequencyRangeText: String {
-        "\(ChannelFormatting.frequency(frequencyLowerMHz))–\(ChannelFormatting.frequency(frequencyUpperMHz))"
+        ChannelFormatting.frequencyRange(
+            lowerMHz: frequencyLowerMHz,
+            upperMHz: frequencyUpperMHz
+        )
     }
 }
 
@@ -245,6 +248,69 @@ struct TransmissionConfigurationEngine: Sendable {
         "NR.n75", "NR.n77", "NR.n78", "NR.n79", "NR.n80", "NR.n84",
         "NR.n86", "NR.n90", "NR.n95", "NR.n96", "NR.n97", "NR.n98",
         "NR.n102", "NR.n104"
+    ]
+
+    // TS 38.101-5 Tables 5.3.5-1 and 5.3.5-2.
+    private static let nrNTNSCSBandwidths: [String: [Int: [Double]]] = [
+        "NR.NTN.n256": [
+            15: [3, 5, 10, 15, 20],
+            30: [10, 15, 20],
+            60: [10, 15, 20]
+        ],
+        "NR.NTN.n255": [
+            15: [3, 5, 10, 15, 20],
+            30: [10, 15, 20],
+            60: [10, 15, 20]
+        ],
+        "NR.NTN.n254": [
+            15: [3, 5, 10, 15],
+            30: [10, 15],
+            60: [10, 15]
+        ],
+        "NR.NTN.n253": [
+            15: [3, 5]
+        ],
+        "NR.NTN.n252": [
+            15: [3, 5, 10, 15, 20],
+            30: [10, 15, 20],
+            60: [10, 15, 20]
+        ],
+        "NR.NTN.n251": [
+            15: [3, 5, 10, 15, 20],
+            30: [10, 15, 20],
+            60: [10, 15, 20]
+        ],
+        "NR.NTN.n250": [
+            15: [3, 5, 10, 15, 20],
+            30: [10, 15, 20],
+            60: [10, 15, 20]
+        ],
+        "NR.NTN.n248": [
+            15: [10, 15, 25, 35, 50],
+            30: [10, 20, 25, 35, 50, 70, 100]
+        ],
+        "NR.NTN.n247": [
+            15: [10, 15, 25, 35, 50],
+            30: [10, 20, 25, 35, 50, 70, 100]
+        ],
+        "NR.NTN.n512": [
+            60: [50, 100, 200],
+            120: [50, 100, 200, 400]
+        ],
+        "NR.NTN.n511": [
+            60: [50, 100, 200],
+            120: [50, 100, 200, 400]
+        ],
+        "NR.NTN.n510": [
+            60: [50, 100, 200],
+            120: [50, 100, 200, 400]
+        ],
+        "NR.NTN.n509": [
+            120: [50, 100, 200, 400]
+        ],
+        "NR.NTN.n508": [
+            120: [50, 100, 200, 400]
+        ]
     ]
 
     private static let lteAggregationClasses: [String: [AggregationClassSpec]] = [
@@ -348,12 +414,38 @@ struct TransmissionConfigurationEngine: Sendable {
             .split(separator: ".")
             .last?
             .filter(\.isNumber) ?? ""
-        let singleConfigurationName = band.rat == .nr
+
+        if band.rat == .nbIoTNTN {
+            return [
+                SpectrumMode(
+                    id: "\(band.id).single",
+                    kind: .singleCarrier,
+                    classLetter: "A",
+                    configurationName: "NB-IoT 200 kHz",
+                    componentCarrierCount: 1,
+                    aggregatedBandwidthMHz: nil,
+                    source: "TS 36.102 · 5.3B / 5.4B"
+                )
+            ]
+        }
+
+        let usesNRBand = band.rat.usesNRSubcarrierSpacing
+        let singleConfigurationName = usesNRBand
             ? "n\(bandNumber)A"
             : "B\(bandNumber)A"
-        let singleSource = band.rat == .nr
-            ? "TS 38.101-1 · 5.3 / 5.5A.1-1"
-            : "TS 36.101 · 5.6 / 5.6A.1-1"
+        let singleSource: String
+        switch band.rat {
+        case .nr:
+            singleSource = "TS 38.101-1 · 5.3 / 5.5A.1-1"
+        case .nrNTN:
+            singleSource = "TS 38.101-5 · 5.2 / 5.3.5"
+        case .lte:
+            singleSource = "TS 36.101 · 5.6 / 5.6A.1-1"
+        case .nbIoTNTN:
+            singleSource = "TS 36.102 · 5.3B / 5.4B"
+        case .utra, .geran:
+            singleSource = "TS 36.101 · 5.6 / 5.6A.1-1"
+        }
         let single = SpectrumMode(
             id: "\(band.id).single",
             kind: .singleCarrier,
@@ -370,10 +462,13 @@ struct TransmissionConfigurationEngine: Sendable {
         case .nr:
             specs = Self.nrAggregationClasses[band.id] ?? []
             configurationPrefix = "CA_n\(bandNumber)"
+        case .nrNTN:
+            specs = []
+            configurationPrefix = "CA_n\(bandNumber)"
         case .lte:
             specs = Self.lteAggregationClasses[band.id] ?? []
             configurationPrefix = "CA_\(bandNumber)"
-        case .utra, .geran:
+        case .nbIoTNTN, .utra, .geran:
             specs = []
             configurationPrefix = "CA_\(bandNumber)"
         }
@@ -388,13 +483,29 @@ struct TransmissionConfigurationEngine: Sendable {
                 aggregatedBandwidthMHz: spec.maximumAggregatedBandwidthMHz,
                 source: band.rat == .nr
                     ? "TS 38.101-1 · 5.5A.1-1"
-                    : "TS 36.101 · 5.6A.1-1"
+                    : band.rat == .nrNTN
+                        ? "TS 38.101-5 · 5.2 / 5.3.5"
+                        : "TS 36.101 · 5.6A.1-1"
             )
         }
         return [single] + aggregated
     }
 
     func subcarrierSpacings(for band: Band, bandwidthMHz: Double) -> [Int] {
+        if band.rat == .nrNTN {
+            guard let spacingTable = Self.nrNTNSCSBandwidths[band.id] else {
+                return []
+            }
+            return spacingTable
+                .filter { _, bandwidths in
+                    bandwidths.contains {
+                        abs($0 - bandwidthMHz) < 0.000_001
+                    }
+                }
+                .map(\.key)
+                .sorted()
+        }
+
         guard band.rat == .nr else { return [] }
 
         let isFR2 = band.frequencyRanges.contains { $0.upperMHz > 24_250 }
@@ -429,11 +540,13 @@ struct TransmissionConfigurationEngine: Sendable {
         subcarrierSpacingKHz: Int?
     ) -> Int? {
         switch band.rat {
-        case .nr:
+        case .nr, .nrNTN:
             guard let subcarrierSpacingKHz else { return nil }
             return Self.nrResourceBlocksBySCS[subcarrierSpacingKHz]?[bandwidthMHz]
         case .lte:
             return Self.lteResourceBlocks[bandwidthMHz]
+        case .nbIoTNTN:
+            return abs(bandwidthMHz - 0.2) < 0.000_001 ? 1 : nil
         case .utra, .geran:
             return nil
         }

@@ -51,21 +51,12 @@ struct QueryView: View {
                 }
             }
 
-            Picker(
-                "制式",
-                selection: Binding(
-                    get: { model.selectedRAT },
-                    set: { model.selectRAT($0) }
-                )
-            ) {
-                ForEach(RadioAccessTechnology.allCases, id: \.id) { rat in
-                    Text(rat.shortTitle).tag(rat)
-                }
-            }
-            .pickerStyle(.segmented)
-            .tint(AppTheme.accent)
+            RATSelectionGrid(
+                selected: model.selectedRAT,
+                onSelect: { model.selectRAT($0) }
+            )
 
-            if model.selectedRAT == .nr {
+            if model.selectedRAT.supportsNRBandFilter {
                 Picker(
                     "NR 频率范围",
                     selection: Binding(
@@ -74,7 +65,7 @@ struct QueryView: View {
                     )
                 ) {
                     ForEach(NRBandGroup.allCases) { group in
-                        Text(group.title).tag(group)
+                        Text(group.title(for: model.selectedRAT)).tag(group)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -291,12 +282,7 @@ struct QueryView: View {
                 .accessibilityHint("输入会实时计算，点按可确认当前结果")
             }
 
-            Label(
-                inputRangeText(for: direction, mode: state.mode, band: band),
-                systemImage: "ruler"
-            )
-            .font(.caption2)
-            .foregroundStyle(AppTheme.textSecondary)
+            inputRangeInfo(for: direction, mode: state.mode, band: band)
 
             if let error = state.error {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -310,6 +296,7 @@ struct QueryView: View {
                 ChannelResultCard(
                     result: result,
                     inputMode: state.mode,
+                    windowContextTitle: carrierWindowContextTitle(for: direction),
                     onSelectChannel: { channel in
                         confirmedDirection = nil
                         model.updateQueryInput(String(channel), for: direction)
@@ -406,35 +393,79 @@ struct QueryView: View {
         return "\(range.lower)–\(range.upper)"
     }
 
-    private func inputRangeText(
+    private func inputRangeInfo(
         for direction: LinkDirection,
         mode: ChannelInputMode,
         band: Band?
-    ) -> String {
-        guard let band else { return "" }
+    ) -> some View {
+        let text = inputRangeTexts(for: direction, mode: mode, band: band)
+        return VStack(alignment: .leading, spacing: 3) {
+            Label(text.full, systemImage: "ruler")
+            if let adjusted = text.adjusted {
+                Text(adjusted)
+                    .padding(.leading, 18)
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(AppTheme.textSecondary)
+    }
+
+    private func inputRangeTexts(
+        for direction: LinkDirection,
+        mode: ChannelInputMode,
+        band: Band?
+    ) -> (full: String, adjusted: String?) {
+        guard let band else { return ("", nil) }
         let effectiveDirection: LinkDirection = band.duplexMode == .tdd
             ? .uplinkDownlink
             : direction
-        if let window = model.carrierWindow(for: direction) {
-            switch mode {
-            case .channel:
-                return "\(window.bandwidthMHz.formatted()) MHz 中心信道 \(window.channelRangeText)"
-            case .frequency:
-                return "\(window.bandwidthMHz.formatted()) MHz 中心频率 \(window.frequencyRangeText)"
-            }
-        }
+
         switch mode {
         case .channel:
-            guard let range = band.channelRange(for: effectiveDirection) else {
-                return "该频段没有固定信道号"
+            let fullRange = band.channelRange(for: effectiveDirection)
+            let full = fullRange.map {
+                "频段完整信道 \($0.lower)–\($0.upper)"
+            } ?? "该频段没有固定信道号"
+            guard let window = model.carrierWindow(for: direction),
+                  window.lowerChannel != nil,
+                  window.upperChannel != nil
+            else {
+                return (full, nil)
             }
-            return "合法范围 \(range.lower)–\(range.upper)"
+            return (
+                full,
+                "当前 \(carrierWindowBandwidthTitle(window))可用中心 \(window.channelRangeText)"
+            )
+
         case .frequency:
-            guard let range = band.frequencyRange(for: effectiveDirection) else {
-                return "频段范围待确认"
+            let fullRange = band.frequencyRange(for: effectiveDirection)
+            let full = fullRange.map {
+                "频段完整频率 \(ChannelFormatting.frequencyRange($0))"
+            } ?? "频段范围待确认"
+            guard let window = model.carrierWindow(for: direction) else {
+                return (full, nil)
             }
-            return "合法范围 \(ChannelFormatting.frequency(range.lowerMHz))–\(ChannelFormatting.frequency(range.upperMHz))"
+            return (
+                full,
+                "当前 \(carrierWindowBandwidthTitle(window))中心频率 \(window.frequencyRangeText)"
+            )
         }
+    }
+
+    private func carrierWindowBandwidthTitle(
+        _ window: CarrierBandwidthWindow
+    ) -> String {
+        if model.selectedSpectrumMode?.isSegmented == true {
+            return "\(window.bandwidthMHz.formatted()) MHz 聚合带宽"
+        }
+        return "\(window.bandwidthMHz.formatted()) MHz 带宽"
+    }
+
+    private func carrierWindowContextTitle(
+        for direction: LinkDirection
+    ) -> String? {
+        guard let window = model.carrierWindow(for: direction) else { return nil }
+        return "当前 \(carrierWindowBandwidthTitle(window))可用中心信道"
     }
 
     private var complianceNote: some View {

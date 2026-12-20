@@ -24,6 +24,18 @@
     "scope": "FR2 毫米波频段、NR-ARFCN、带宽与射频最低要求"
   },
   {
+    "id": "3gpp.ts38.101-5",
+    "specification": "3GPP TS 38.101-5",
+    "title": "NR 卫星接入用户设备无线发射与接收",
+    "version": "20.1.0",
+    "release": "20",
+    "publishedAt": "2026-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.101-5/38101-5-k10.zip",
+    "fileNameHint": "38101-5-k10",
+    "generations": ["NR_NTN"],
+    "scope": "NR NTN FR1/FR2 频段、NR-ARFCN、带宽、发射机与接收机要求"
+  },
+  {
     "id": "3gpp.ts36.101",
     "specification": "3GPP TS 36.101",
     "title": "E-UTRA 用户设备无线发射与接收",
@@ -34,6 +46,18 @@
     "fileNameHint": "36101-k10",
     "generations": ["LTE"],
     "scope": "E-UTRA 频段、EARFCN、信道带宽、发射机与接收机最低要求"
+  },
+  {
+    "id": "3gpp.ts36.102",
+    "specification": "3GPP TS 36.102",
+    "title": "E-UTRA 卫星接入用户设备无线发射与接收",
+    "version": "20.0.0",
+    "release": "20",
+    "publishedAt": "2026-09",
+    "downloadURL": "https://www.3gpp.org/ftp/Specs/archive/36_series/36.102/36102-k00.zip",
+    "fileNameHint": "36102-k00",
+    "generations": ["NB_IOT_NTN"],
+    "scope": "E-UTRA 卫星接入频段、Cat NB1/NB2 的 200 kHz 信道、EARFCN 偏移与射频要求"
   },
   {
     "id": "3gpp.ts25.101",

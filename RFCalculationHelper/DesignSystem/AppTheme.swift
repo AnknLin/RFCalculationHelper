@@ -204,6 +204,56 @@ extension View {
     }
 }
 
+struct RATSelectionGrid: View {
+    let selected: RadioAccessTechnology
+    let onSelect: (RadioAccessTechnology) -> Void
+
+    var body: some View {
+        LazyVGrid(
+            columns: Array(
+                repeating: GridItem(.flexible(), spacing: 8),
+                count: 3
+            ),
+            spacing: 8
+        ) {
+            ForEach(RadioAccessTechnology.allCases) { rat in
+                let isSelected = selected == rat
+                Button {
+                    onSelect(rat)
+                } label: {
+                    VStack(spacing: 2) {
+                        Text(rat.shortTitle)
+                            .font(.caption.weight(.black))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                        Text(rat.familyTitle)
+                            .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                            .opacity(0.82)
+                    }
+                    .foregroundStyle(
+                        isSelected ? AppTheme.onAccent : AppTheme.textSecondary
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(
+                                isSelected
+                                    ? AnyShapeStyle(AppTheme.accentGradient)
+                                    : AnyShapeStyle(AppTheme.elevatedSurface)
+                            )
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(rat.title)制式")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+}
+
 struct ReviewStatusBadge: View {
     let status: ReviewStatus
 

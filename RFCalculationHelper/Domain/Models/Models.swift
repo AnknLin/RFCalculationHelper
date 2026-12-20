@@ -2,6 +2,8 @@ import Foundation
 
 enum RadioAccessTechnology: String, Codable, CaseIterable, Identifiable, Sendable {
     case nr = "NR"
+    case nrNTN = "NR_NTN"
+    case nbIoTNTN = "NB_IOT_NTN"
     case lte = "LTE"
     case utra = "UTRA"
     case geran = "GERAN"
@@ -11,6 +13,8 @@ enum RadioAccessTechnology: String, Codable, CaseIterable, Identifiable, Sendabl
     var title: String {
         switch self {
         case .nr: "NR (Sub6 / mmWave)"
+        case .nrNTN: "NR NTN（卫星）"
+        case .nbIoTNTN: "NB-IoT NTN（卫星）"
         case .lte: "LTE"
         case .utra: "WCDMA / TD-SCDMA"
         case .geran: "GSM / EDGE"
@@ -20,6 +24,8 @@ enum RadioAccessTechnology: String, Codable, CaseIterable, Identifiable, Sendabl
     var shortTitle: String {
         switch self {
         case .nr: "NR"
+        case .nrNTN: "NR NTN"
+        case .nbIoTNTN: "NB-IoT NTN"
         case .lte: "LTE"
         case .utra: "WCDMA"
         case .geran: "GSM"
@@ -29,10 +35,20 @@ enum RadioAccessTechnology: String, Codable, CaseIterable, Identifiable, Sendabl
     var familyTitle: String {
         switch self {
         case .nr: "Sub6 / mmWave"
+        case .nrNTN: "FR1 / FR2 卫星"
+        case .nbIoTNTN: "E-UTRA 卫星"
         case .lte: "E-UTRA"
         case .utra: "UTRA FDD / TDD"
         case .geran: "GERAN"
         }
+    }
+
+    var usesNRSubcarrierSpacing: Bool {
+        self == .nr || self == .nrNTN
+    }
+
+    var supportsNRBandFilter: Bool {
+        self == .nr || self == .nrNTN
     }
 }
 
@@ -51,8 +67,32 @@ enum NRBandGroup: String, CaseIterable, Identifiable {
         }
     }
 
+    func title(for rat: RadioAccessTechnology) -> String {
+        guard rat == .nrNTN else { return title }
+        return switch self {
+        case .all: "全部"
+        case .sub6: "FR1-NTN"
+        case .mmWave: "FR2-NTN"
+        }
+    }
+
     func includes(_ band: Band) -> Bool {
-        switch self {
+        if band.rat == .nrNTN {
+            let bandName = band.id.split(separator: ".").last.map(String.init) ?? ""
+            let fr2NTNBands: Set<String> = [
+                "n508", "n509", "n510", "n511", "n512"
+            ]
+            switch self {
+            case .all:
+                return true
+            case .sub6:
+                return fr2NTNBands.contains(bandName) == false
+            case .mmWave:
+                return fr2NTNBands.contains(bandName)
+            }
+        }
+
+        return switch self {
         case .all:
             true
         case .sub6:

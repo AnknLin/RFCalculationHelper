@@ -96,34 +96,10 @@ struct SpecificationListView: View {
 
     private var filterCard: some View {
         VStack(spacing: 13) {
-            HStack(spacing: 6) {
-                ForEach(RadioAccessTechnology.allCases, id: \.id) { rat in
-                    let selected = model.selectedRAT == rat
-                    Button {
-                        model.selectRAT(rat)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(rat.shortTitle)
-                                .font(.caption.weight(.black))
-                            Text(rat.familyTitle)
-                                .font(.system(size: 8, weight: .bold))
-                        }
-                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background {
-                            if selected {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(AppTheme.accentGradient)
-                            } else {
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(AppTheme.elevatedSurface)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+            RATSelectionGrid(
+                selected: model.selectedRAT,
+                onSelect: { model.selectRAT($0) }
+            )
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

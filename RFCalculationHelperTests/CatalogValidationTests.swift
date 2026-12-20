@@ -68,10 +68,42 @@ final class CatalogValidationTests: XCTestCase {
         let counts = Dictionary(grouping: catalog.bands, by: \.rat)
 
         XCTAssertGreaterThanOrEqual(counts[.nr]?.count ?? 0, 75)
+        XCTAssertEqual(counts[.nrNTN]?.count ?? 0, 14)
+        XCTAssertEqual(counts[.nbIoTNTN]?.count ?? 0, 6)
         XCTAssertGreaterThanOrEqual(counts[.lte]?.count ?? 0, 60)
         XCTAssertGreaterThanOrEqual(counts[.utra]?.count ?? 0, 24)
         XCTAssertGreaterThanOrEqual(counts[.geran]?.count ?? 0, 10)
-        XCTAssertGreaterThanOrEqual(catalog.tests.count, 40)
+        XCTAssertGreaterThanOrEqual(catalog.tests.count, 64)
+    }
+
+    func testBundledNTNBankSetsMatchCurrentRelease() throws {
+        let catalog = try loadBundledCatalog()
+        let nrNTN = catalog.bands.filter { $0.rat == .nrNTN }
+        let nbIoTNTN = catalog.bands.filter { $0.rat == .nbIoTNTN }
+        let expectedNRBands: Set<String> = [
+            "n256", "n255", "n254", "n253", "n252", "n251", "n250",
+            "n248", "n247", "n512", "n511", "n510", "n509", "n508"
+        ]
+        let expectedNBBands: Set<String> = [
+            "B256", "B255", "B254", "B253", "B252", "B249"
+        ]
+
+        XCTAssertEqual(Set(nrNTN.map(\.displayName)), expectedNRBands)
+        XCTAssertEqual(Set(nbIoTNTN.map(\.displayName)), expectedNBBands)
+        XCTAssertTrue(nrNTN.allSatisfy { $0.channelPlan.kind == .nrGlobal })
+        XCTAssertTrue(nbIoTNTN.allSatisfy { $0.channelPlan.kind == .frequencyOnly })
+        XCTAssertTrue(nbIoTNTN.allSatisfy { $0.bandwidthsMHz == [0.2] })
+        let band249 = try XCTUnwrap(
+            catalog.bands.first { $0.id == "NB-IoT.NTN.B249" }
+        )
+        XCTAssertEqual(band249.duplexMode, .tdd)
+        for bandID in [
+            "NR.NTN.n247", "NR.NTN.n248", "NR.NTN.n508", "NR.NTN.n509",
+            "NR.NTN.n510", "NR.NTN.n511", "NR.NTN.n512"
+        ] {
+            let band = try XCTUnwrap(catalog.bands.first { $0.id == bandID })
+            XCTAssertNil(band.pairingOffsetMHz)
+        }
     }
 
     func testEveryBundledBandHasAnApplicableReviewedTest() throws {
@@ -102,7 +134,7 @@ final class CatalogValidationTests: XCTestCase {
         )
         let references = try JSONDecoder().decode([ProtocolReference].self, from: data)
 
-        XCTAssertGreaterThanOrEqual(references.count, 6)
+        XCTAssertGreaterThanOrEqual(references.count, 15)
         for reference in references {
             XCTAssertFalse(reference.version.isEmpty)
             XCTAssertFalse(reference.release.isEmpty)
@@ -120,6 +152,16 @@ final class CatalogValidationTests: XCTestCase {
                     && $0.family == "Wi-Fi"
             }
         )
+        let hasNRNTNReference = references.contains { reference in
+            reference.specification == "3GPP TS 38.101-5"
+                && reference.generations == [.nrNTN]
+        }
+        let hasNBIoTReference = references.contains { reference in
+            reference.specification == "3GPP TS 36.102"
+                && reference.generations == [.nbIoTNTN]
+        }
+        XCTAssertTrue(hasNRNTNReference)
+        XCTAssertTrue(hasNBIoTReference)
     }
 
     func testReferenceSensitivityContainsBandSpecificProfiles() throws {
@@ -138,6 +180,27 @@ final class CatalogValidationTests: XCTestCase {
                 .flatMap(\.requirements)
                 .allSatisfy { ($0.value ?? 0) < 0 }
         )
+
+        let nrNTN = try XCTUnwrap(
+            catalog.tests.first { $0.id == "NR.NTN.RX.REFSENS" }
+        )
+        XCTAssertEqual(nrNTN.profiles.count, 19)
+        let n256Profile15 = try XCTUnwrap(
+            nrNTN.profiles(for: "NR.NTN.n256")
+                .first { $0.id.hasSuffix(".15") }
+        )
+        let n256Requirement = try XCTUnwrap(n256Profile15.requirements.first)
+        XCTAssertEqual(n256Requirement.value, -101.7)
+
+        let nbIoTNTN = try XCTUnwrap(
+            catalog.tests.first { $0.id == "NB-IOT.NTN.RX.REFSENS" }
+        )
+        XCTAssertEqual(nbIoTNTN.profiles(for: "NB-IoT.NTN.B249").count, 1)
+        let nbProfile = try XCTUnwrap(
+            nbIoTNTN.profiles(for: "NB-IoT.NTN.B249").first
+        )
+        let nbRequirement = try XCTUnwrap(nbProfile.requirements.first)
+        XCTAssertEqual(nbRequirement.value, -108.2)
     }
 
     private var manifest: DataManifest {
